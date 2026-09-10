@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from ..invoker import InvocationResult
 from .utils import KeyValuePair, extract_info
 
-APP_VERSION = "1.5.8"
+APP_VERSION = "1.5.9"
 UPSTREAM_REFERENCE = "moozzyk/MiniproUI @ 1.5.8"
 
 _MINIPRO_VERSION = re.compile(r"minipro version\s+(\S+)")
