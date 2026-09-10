@@ -52,6 +52,20 @@ sudo usermod -aG plugdev "$USER"   # log out and back in
 
 Verify with `minipro --version`; it should list `T76` among supported programmers.
 
+### Other tools also called `minipro`
+
+Several unrelated projects install an executable named `minipro` —
+[minipro-rs](https://arcturus8081.gitlab.io/minipro-rs/) among them — with
+different option names and output (`--part` rather than `--device`,
+`--get-info` rather than `--get_info`, no `--update`). They are not drop-in
+replacements for the tool this application parses.
+
+If one of them lands earlier on your `PATH` (a `cargo install` into
+`~/.local/bin`, say), the application does **not** silently misbehave: it
+probes each candidate, skips the ones that do not speak the expected dialect,
+and reports them in **Settings → minipro binary**. You can also pin an
+explicit path there.
+
 ## Install
 
 ### As a Debian package (recommended)

@@ -12,7 +12,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
-from ..minipro import find_minipro
+from ..minipro import find_minipro, incompatible_candidates, reset_minipro_cache
 from ..utils import (
     database_summary,
     find_database,
@@ -42,10 +42,99 @@ class SettingsPage(Gtk.Box):
         self.append(scroller)
 
         content.append(self._build_favorites_group())
+        content.append(self._build_minipro_group())
         content.append(self._build_mame_group())
         content.append(self._build_compatibility_group())
         content.append(self._build_diagnostics_group())
         content.append(self._build_locations_group())
+
+    def _build_minipro_group(self) -> Gtk.Widget:
+        group = Adw.PreferencesGroup(
+            title="minipro binary",
+            description=(
+                "The command-line tool this application drives. Leave unset to use the "
+                "first compatible 'minipro' on PATH."
+            ),
+        )
+
+        self._minipro_row = Adw.ActionRow(title="Resolved binary")
+        self._minipro_row.set_subtitle_lines(0)
+
+        choose_button = Gtk.Button(label="Select…", valign=Gtk.Align.CENTER)
+        choose_button.connect("clicked", self._on_choose_minipro)
+        self._minipro_row.add_suffix(choose_button)
+
+        reset_button = Gtk.Button(icon_name="edit-clear-symbolic", valign=Gtk.Align.CENTER)
+        reset_button.set_tooltip_text("Clear the configured path and search PATH again")
+        reset_button.add_css_class("flat")
+        reset_button.connect("clicked", self._on_reset_minipro)
+        self._minipro_row.add_suffix(reset_button)
+        group.add(self._minipro_row)
+
+        # Only shown when something named minipro was found but rejected.
+        self._minipro_warning_row = Adw.ActionRow(title="")
+        self._minipro_warning_row.set_title_lines(0)
+        warning_icon = Gtk.Image.new_from_icon_name("dialog-warning-symbolic")
+        warning_icon.add_css_class("warning")
+        self._minipro_warning_row.add_prefix(warning_icon)
+        group.add(self._minipro_warning_row)
+
+        self._update_minipro_rows()
+        return group
+
+    def _update_minipro_rows(self) -> None:
+        resolved = find_minipro()
+        override = settings.minipro_path
+        if resolved is None:
+            self._minipro_row.set_subtitle(
+                f"Not usable: {override}" if override
+                else "No compatible minipro found on PATH"
+            )
+        else:
+            suffix = " (set explicitly)" if override else " (found on PATH)"
+            self._minipro_row.set_subtitle(f"{resolved}{suffix}")
+
+        rejected = incompatible_candidates()
+        if rejected:
+            self._minipro_warning_row.set_title(
+                "Ignored, incompatible command-line dialect: " + ", ".join(rejected)
+            )
+            self._minipro_warning_row.set_visible(True)
+        else:
+            self._minipro_warning_row.set_visible(False)
+
+    def _on_choose_minipro(self, _button: Gtk.Button) -> None:
+        dialog = Gtk.FileDialog(title="Select the minipro executable")
+
+        def on_open(source, result):
+            try:
+                gfile = source.open_finish(result)
+            except GLib.Error:
+                return
+            settings.minipro_path = gfile.get_path()
+            reset_minipro_cache()
+            self._update_minipro_rows()
+            self._refresh_locations()
+
+        dialog.open(self._window, None, on_open)
+
+    def _on_reset_minipro(self, _button: Gtk.Button) -> None:
+        settings.minipro_path = ""
+        reset_minipro_cache()
+        self._update_minipro_rows()
+        self._refresh_locations()
+
+    def _refresh_locations(self) -> None:
+        """The Locations group caches paths, so rebuild it after a change."""
+        if getattr(self, "_locations_group", None) is None:
+            return
+        parent = self._locations_group.get_parent()
+        if parent is None:
+            return
+        replacement = self._build_locations_group()
+        parent.remove(self._locations_group)
+        parent.append(replacement)
+        self._locations_group = replacement
 
     def _build_mame_group(self) -> Gtk.Widget:
         group = Adw.PreferencesGroup(
@@ -221,6 +310,7 @@ class SettingsPage(Gtk.Box):
             description="Where this build looks for its tools and data on Debian.",
         )
         group.add(property_row("minipro binary", find_minipro() or "not found"))
+        self._locations_group = group
         group.add(property_row("InfoIC database", str(self._model.infoic_path() or "not found")))
         group.add(property_row("Logic IC database", str(logicic_path() or "not found")))
         group.add(property_row("Algorithms", str(data_dir())))

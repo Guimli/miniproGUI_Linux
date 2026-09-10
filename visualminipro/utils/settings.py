@@ -21,12 +21,16 @@ _USE_LEGACY_INFOIC_KEY = "useLegacyInfoIC"
 # Linux addition: path to the MAME ROM database. Empty means "auto-detect from
 # the usual locations".
 _MAME_DATABASE_PATH_KEY = "mameDatabasePath"
+# Linux addition: explicit path to the minipro binary. Empty means "find a
+# compatible one on PATH".
+_MINIPRO_PATH_KEY = "miniproPath"
 
 _DEFAULTS: dict[str, Any] = {
     _FAVORITE_CHIPS_KEY: [],
     _LIBUSB_DEBUG_LOGGING_KEY: False,
     _USE_LEGACY_INFOIC_KEY: False,
     _MAME_DATABASE_PATH_KEY: "",
+    _MINIPRO_PATH_KEY: "",
 }
 
 
@@ -85,6 +89,16 @@ class Settings:
     @mame_database_path.setter
     def mame_database_path(self, value: str) -> None:
         self._values[_MAME_DATABASE_PATH_KEY] = value or ""
+        self._save()
+
+    @property
+    def minipro_path(self) -> str:
+        value = self._values.get(_MINIPRO_PATH_KEY, "")
+        return value if isinstance(value, str) else ""
+
+    @minipro_path.setter
+    def minipro_path(self, value: str) -> None:
+        self._values[_MINIPRO_PATH_KEY] = value or ""
         self._save()
 
     @property

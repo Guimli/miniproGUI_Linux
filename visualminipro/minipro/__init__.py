@@ -21,7 +21,14 @@ from .errors import (
     UnsupportedChip,
     VerificationFailed,
 )
-from .invoker import InvocationResult, MiniproInvoker, ProcessInvoker, find_minipro
+from .invoker import (
+    InvocationResult,
+    MiniproInvoker,
+    ProcessInvoker,
+    find_minipro,
+    incompatible_candidates,
+    reset_minipro_cache,
+)
 from .model import ProgrammerModel
 from .processors import (
     APP_VERSION,
@@ -53,4 +60,6 @@ __all__ = [
     "VisualMiniproInfo",
     "WriteOptions",
     "find_minipro",
+    "incompatible_candidates",
+    "reset_minipro_cache",
 ]

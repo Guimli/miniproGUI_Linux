@@ -12,7 +12,12 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 
-from ..minipro import MiniproAPI, find_minipro
+from ..minipro import (
+    MiniproAPI,
+    find_minipro,
+    incompatible_candidates,
+    reset_minipro_cache,
+)
 from .about import AboutPage
 from .chip_programming import ChipProgrammingPage
 from .logic_test import LogicICTestPage
@@ -130,17 +135,35 @@ class MainWindow(Adw.ApplicationWindow):
 
     def refresh(self) -> None:
         """Detect the programmer and reload its chip database."""
+        # Re-probe: PATH or the configured override may have changed since the
+        # last look, which is exactly what the user is asking us to recheck.
+        reset_minipro_cache()
+
         if find_minipro() is None:
+            rejected = incompatible_candidates()
             self._status_label.set_label("minipro not found")
-            error_dialog(
-                self,
-                "minipro not found",
-                "The 'minipro' command-line tool is not installed or not on PATH.\n\n"
-                "Install it with:\n"
-                "  sudo apt install build-essential pkg-config libusb-1.0-0-dev zlib1g-dev\n"
-                "  git clone https://gitlab.com/DavidGriffith/minipro.git\n"
-                "  cd minipro && make && sudo make install",
-            )
+            if rejected:
+                error_dialog(
+                    self,
+                    "No compatible minipro found",
+                    "These binaries are named 'minipro' but do not speak the "
+                    "command-line dialect this application drives:\n\n  "
+                    + "\n  ".join(rejected)
+                    + "\n\nminipro-rs, for instance, uses different option names "
+                    "and output. Install the reference tool from "
+                    "https://gitlab.com/DavidGriffith/minipro, or point at it "
+                    "explicitly in Settings → minipro binary.",
+                )
+            else:
+                error_dialog(
+                    self,
+                    "minipro not found",
+                    "The 'minipro' command-line tool is not installed or not on PATH.\n\n"
+                    "Install it with:\n"
+                    "  sudo apt install build-essential pkg-config libusb-1.0-0-dev zlib1g-dev\n"
+                    "  git clone https://gitlab.com/DavidGriffith/minipro.git\n"
+                    "  cd minipro && make && sudo make install",
+                )
             return
 
         self._status_label.set_label("Detecting programmer…")

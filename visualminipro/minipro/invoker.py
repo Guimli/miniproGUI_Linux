@@ -31,11 +31,22 @@ libusb_logger = logging.getLogger("visualminipro.libusb")
 ProgressCallback = Callable[[bytes], None]
 
 # Candidate locations, in the order minipro's `make install` and the distro
-# packages use.
+# packages use. Searched after PATH.
 _MINIPRO_FALLBACKS = (
     "/usr/local/bin/minipro",
     "/usr/bin/minipro",
 )
+
+# Printed by the C minipro on every --version, with or without a programmer
+# attached. Other tools also named "minipro" exist (minipro-rs, for one) with
+# incompatible option names and output, so a candidate has to prove it speaks
+# the dialect the response processors parse before we commit to it.
+_DIALECT_MARKER = "Supported programmers:"
+
+# find_minipro() is called on every invocation; probing spawns a process, so
+# the outcome is memoised until reset_minipro_cache() is called.
+_resolution_lock = threading.Lock()
+_resolved: Optional[tuple[Optional[str], tuple[str, ...]]] = None
 
 
 @dataclass
@@ -63,15 +74,96 @@ def _shorten(string: str, max_length: int = 500) -> str:
     return f"{string[:half]}...{string[-half:]}"
 
 
-def find_minipro() -> Optional[str]:
-    """Locate the minipro executable, or None if it is not installed."""
-    found = shutil.which("minipro")
-    if found:
-        return found
-    for candidate in _MINIPRO_FALLBACKS:
+def _candidate_paths() -> list[str]:
+    """Every executable named minipro on PATH, then the usual install spots."""
+    candidates: list[str] = []
+    seen: set[str] = set()
+
+    directories = [d for d in os.environ.get("PATH", "").split(os.pathsep) if d]
+    for directory in directories + list(_MINIPRO_FALLBACKS):
+        candidate = directory if directory.endswith("minipro") else os.path.join(
+            directory, "minipro"
+        )
+        real = os.path.realpath(candidate)
+        if real in seen:
+            continue
+        seen.add(real)
         if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
-            return candidate
-    return None
+            candidates.append(candidate)
+    return candidates
+
+
+def _speaks_expected_dialect(path: str) -> bool:
+    """True if `path --version` looks like the C minipro we parse."""
+    try:
+        completed = subprocess.run(
+            [path, "--version"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        logger.info("probe of %s failed: %s", path, exc)
+        return False
+    blob = (completed.stdout + completed.stderr).decode("utf-8", errors="replace")
+    return _DIALECT_MARKER in blob
+
+
+def _resolve() -> tuple[Optional[str], tuple[str, ...]]:
+    """Pick the first compatible candidate; also report the ones rejected."""
+    from ..utils.settings import settings  # deferred: avoids an import cycle
+
+    override = settings.minipro_path
+    if override:
+        expanded = os.path.expanduser(override)
+        if os.path.isfile(expanded) and os.access(expanded, os.X_OK):
+            logger.info("using minipro override %s", expanded)
+            return expanded, ()
+        logger.warning("configured minipro path is not executable: %s", expanded)
+        return None, ()
+
+    incompatible: list[str] = []
+    for candidate in _candidate_paths():
+        if _speaks_expected_dialect(candidate):
+            if incompatible:
+                logger.warning(
+                    "using %s; skipped incompatible: %s",
+                    candidate,
+                    ", ".join(incompatible),
+                )
+            return candidate, tuple(incompatible)
+        logger.info("%s is not the expected minipro dialect", candidate)
+        incompatible.append(candidate)
+    return None, tuple(incompatible)
+
+
+def find_minipro() -> Optional[str]:
+    """Locate a usable minipro executable, or None if there is none.
+
+    Prefers an explicitly configured path, otherwise the first binary on PATH
+    that actually behaves like the C minipro.
+    """
+    global _resolved
+    with _resolution_lock:
+        if _resolved is None:
+            _resolved = _resolve()
+        return _resolved[0]
+
+
+def incompatible_candidates() -> tuple[str, ...]:
+    """Binaries named minipro that were found but rejected as incompatible."""
+    global _resolved
+    with _resolution_lock:
+        if _resolved is None:
+            _resolved = _resolve()
+        return _resolved[1]
+
+
+def reset_minipro_cache() -> None:
+    """Forget the resolved binary so the next lookup probes again."""
+    global _resolved
+    with _resolution_lock:
+        _resolved = None
 
 
 class ProcessInvoker:
