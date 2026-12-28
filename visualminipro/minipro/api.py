@@ -111,15 +111,20 @@ class MiniproAPI:
         read_options: ReadOptions,
         infoic_path: Path,
         progress_update: Optional[ProgressHandler] = None,
+        *,
+        output: Optional[Callable[[bytes], None]] = None,
     ) -> bytes:
+        """Lee en memoria o envía fragmentos a output y devuelve bytes vacíos."""
         arguments = ["--device", device, "--read", "-", "--infoic", str(infoic_path)]
         if algorithm_xml_path is not None:
             arguments += ["--algorithms", str(algorithm_xml_path)]
         if read_options.ignore_chip_id_mismatch:
             arguments.append("--no_id_error")
 
-        result = MiniproInvoker.invoke(arguments, on_progress=_progress_bridge(progress_update))
-        return ReadProcessor.run(result)
+        result = MiniproInvoker.invoke(
+            arguments, on_progress=_progress_bridge(progress_update), output=output
+        )
+        return ReadProcessor.run(result, check_id=not read_options.ignore_chip_id_mismatch)
 
     @staticmethod
     def write(

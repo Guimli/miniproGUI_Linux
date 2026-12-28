@@ -46,8 +46,11 @@ class DeviceIdProcessor:
 
 class ReadProcessor:
     @staticmethod
-    def run(result: InvocationResult) -> bytes:
+    def run(result: InvocationResult, *, check_id: bool = True) -> bytes:
         ensure_no_error(result)
+        mismatch = _CHIP_ID_MISMATCH.search(result.std_err)
+        if check_id and mismatch:
+            raise ChipIdMismatch(*mismatch.groups())
 
         if result.exit_code != 0:
             raise ReadError(result.exit_code)

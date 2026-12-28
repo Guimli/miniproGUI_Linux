@@ -306,30 +306,23 @@ class ChipProgrammingPage(Gtk.Box):
     # -- chip selection --------------------------------------------------
 
     def _on_chip_selected(self, device: Optional[str]) -> None:
+        # Una consulta anterior no debe cambiar el perfil de una lectura posterior.
+        request = self._device_request = object()
+
+        def apply(details):
+            if self._device_request is request:
+                self._model.device_details = details
+                self._details_panel.set_details(details)
+                self._sync_buttons()
+                self._model.emit("chip-changed")
+
+        apply(None)
         if device is None or self._model.programmer_info is None:
-            self._model.device_details = None
-            self._details_panel.set_details(None)
-            self._sync_buttons()
             return
 
         infoic = self._model.infoic_path()
-        if infoic is None:
-            return
-
-        def work():
-            return MiniproAPI.get_device_details(device, infoic)
-
-        def done(details):
-            self._model.device_details = details
-            self._details_panel.set_details(details)
-            self._sync_buttons()
-
-        def failed(_exc):
-            self._model.device_details = None
-            self._details_panel.set_details(None)
-            self._sync_buttons()
-
-        run_async(work, done, failed)
+        if infoic is not None:
+            run_async(lambda: MiniproAPI.get_device_details(device, infoic), apply)
 
     # -- file handling ---------------------------------------------------
 

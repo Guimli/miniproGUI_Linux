@@ -21,6 +21,7 @@ from ..minipro import (
     reset_minipro_cache,
 )
 from .about import AboutPage
+from .comparator import ComparatorPage
 from .chip_programming import ChipProgrammingPage
 from .logic_test import LogicICTestPage
 from .model import MiniproModel
@@ -31,6 +32,7 @@ from .widgets import error_dialog
 
 PAGES = [
     ("chip-programming", _("Chip Programming"), "media-flash-symbolic"),
+    ("comparator", _("Firmware Comparator"), "view-dual-symbolic"),
     ("logic-ic-test", _("Logic IC Test"), "application-x-firmware-symbolic"),
     ("programmer-info", _("Programmer Info"), "computer-chip-symbolic"),
     ("settings", _("Settings"), "preferences-system-symbolic"),
@@ -53,6 +55,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         self._pages = {
             "chip-programming": ChipProgrammingPage(self._model, self),
+            "comparator": ComparatorPage(self._model, self),
             "logic-ic-test": LogicICTestPage(self._model, self),
             "programmer-info": ProgrammerInfoPage(self._model, self),
             "settings": SettingsPage(self._model, self),
@@ -72,8 +75,13 @@ class MainWindow(Adw.ApplicationWindow):
         )
         self.set_content(split_view)
 
+        self.connect("close-request", lambda _window: self._pages["comparator"].request_stop())
         self._status_label.set_label(_("Detecting programmer…"))
         self.refresh()
+
+    def set_programmer_busy(self, busy: bool) -> None:
+        self._list_box.set_sensitive(not busy)
+        self._refresh_button.set_sensitive(not busy)
 
     def _build_sidebar(self) -> Adw.NavigationPage:
         self._list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
@@ -111,10 +119,10 @@ class MainWindow(Adw.ApplicationWindow):
 
         toolbar = Adw.ToolbarView(content=sidebar_box)
         header = Adw.HeaderBar()
-        refresh_button = Gtk.Button(icon_name="view-refresh-symbolic")
-        refresh_button.set_tooltip_text(_("Detect the programmer again"))
-        refresh_button.connect("clicked", lambda _b: self.refresh())
-        header.pack_end(refresh_button)
+        self._refresh_button = Gtk.Button(icon_name="view-refresh-symbolic")
+        self._refresh_button.set_tooltip_text(_("Detect the programmer again"))
+        self._refresh_button.connect("clicked", lambda _b: self.refresh())
+        header.pack_end(self._refresh_button)
         toolbar.add_top_bar(header)
 
         return Adw.NavigationPage(child=toolbar, title="Visual Minipro")

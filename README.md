@@ -27,6 +27,19 @@ for a GUI front-end if desired").
 | T76/T56 algorithm bundle install | Yes — extracts the Xgpro `.rar` and builds `algorithm.xml` |
 | Firmware update | Yes — with an added confirmation step |
 
+## Comparador de firmware
+
+Abra **Comparador de firmware** en la barra lateral. Para trabajar sin
+programador, seleccione dos BIN con **Abrir A…** y **Abrir B…** y pulse
+**Comparar**. Para obtener muestras, seleccione una memoria en **Programación
+de chips**, vuelva al comparador y compruebe el perfil antes de pulsar
+**Leer en carpeta…**. Elegir la carpeta inicia de 2 a 10 lecturas (3 por defecto).
+
+Cada serie crea una carpeta privada con los originales. Use un sistema de
+archivos local con enlaces duros y espacio suficiente. **Cancelar** deja que
+termine la lectura en curso. Las coincidencias demuestran repetibilidad entre
+muestras y no certifican el firmware. Consulte la [guía del comparador](docs/03-Technical/Firmware-Comparator.md).
+
 ## Requirements
 
 Debian 13. Everything except `libarchive-tools` ships in a default GNOME install.

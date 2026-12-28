@@ -159,6 +159,8 @@ gzip -9n "$STAGE/usr/share/man/man1/$PACKAGE.1"
 # ------------------------------------------------------------ doc/copyright
 
 cp "$APP_DIR/README.md" "$STAGE/usr/share/doc/$PACKAGE/"
+install -Dm644 "$APP_DIR/docs/03-Technical/"{Firmware-Comparator,i18n}.md \
+    -t "$STAGE/usr/share/doc/$PACKAGE/docs/03-Technical/"
 
 cat > "$STAGE/usr/share/doc/$PACKAGE/copyright" <<'EOF'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/

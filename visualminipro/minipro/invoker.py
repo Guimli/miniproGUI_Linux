@@ -20,9 +20,11 @@ import selectors
 import shutil
 import subprocess
 import threading
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Callable, Optional, Sequence
 
+from ..i18n import _
 from .errors import ExecutableNotFound
 
 logger = logging.getLogger("visualminipro.invoker")
@@ -62,7 +64,7 @@ class InvocationResult:
     def __repr__(self) -> str:
         return (
             f"exitCode: {self.exit_code}\n"
-            f"stdOut: {_shorten(self.std_out_string)}\n"
+            f"stdOut: {len(self.std_out)} bytes\n"
             f"stdErr: {_shorten(self.std_err)}"
         )
 
@@ -109,6 +111,31 @@ def _speaks_expected_dialect(path: str) -> bool:
     return _DIALECT_MARKER in blob
 
 
+_access_lock = threading.Lock()
+_session_owner = None
+_active_calls = 0
+
+
+@contextmanager
+def programmer_access(*, exclusive: bool = False):
+    """Impide que una serie y otras invocaciones USB se solapen en el proceso."""
+    global _session_owner, _active_calls
+    with _access_lock:
+        if (exclusive and _active_calls) or _session_owner not in (None, threading.get_ident()):
+            raise RuntimeError(_("Programmer busy"))
+        if exclusive:
+            _session_owner = threading.get_ident()
+        _active_calls += 1
+    try:
+        yield
+    finally:
+        with _access_lock:
+            _active_calls -= 1
+            if exclusive:
+                _session_owner = None
+
+
+@programmer_access()
 def _resolve() -> tuple[Optional[str], tuple[str, ...]]:
     """Pick the first compatible candidate; also report the ones rejected."""
     from ..utils.settings import settings  # deferred: avoids an import cycle
@@ -182,69 +209,74 @@ class ProcessInvoker:
         cwd: Optional[str] = None,
         on_progress: Optional[ProgressCallback] = None,
         env: Optional[dict] = None,
+        output: Optional[Callable[[bytes], None]] = None,
     ) -> InvocationResult:
         logger.info("invoking %s with arguments: %s", os.path.basename(executable), list(arguments))
 
-        process = subprocess.Popen(
+        with selectors.DefaultSelector() as selector, subprocess.Popen(
             [executable, *arguments],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             cwd=cwd,
             env=env,
-        )
+        ) as process:
+            stdout_chunks: list[bytes] = []
+            stderr_chunks: list[bytes] = []
 
-        stdout_chunks: list[bytes] = []
-        stderr_chunks: list[bytes] = []
+            def write_stdin() -> None:
+                try:
+                    if stdin_data:
+                        process.stdin.write(stdin_data)
+                    process.stdin.close()
+                except (BrokenPipeError, OSError):
+                    pass
 
-        def write_stdin() -> None:
-            try:
-                if stdin_data:
-                    process.stdin.write(stdin_data)
-                process.stdin.close()
-            except (BrokenPipeError, OSError):
-                pass
+            # minipro can block writing to stdout while we are still feeding stdin
+            # (large --write payloads), so stdin runs on its own thread.
+            stdin_thread = threading.Thread(target=write_stdin, daemon=True)
+            stdin_thread.start()
 
-        # minipro can block writing to stdout while we are still feeding stdin
-        # (large --write payloads), so stdin runs on its own thread.
-        stdin_thread = threading.Thread(target=write_stdin, daemon=True)
-        stdin_thread.start()
+            selector.register(process.stdout, selectors.EVENT_READ, "stdout")
+            selector.register(process.stderr, selectors.EVENT_READ, "stderr")
+            open_streams = 2
+            stream_error = None
+            diagnostic_size = 0
 
-        selector = selectors.DefaultSelector()
-        selector.register(process.stdout, selectors.EVENT_READ, "stdout")
-        selector.register(process.stderr, selectors.EVENT_READ, "stderr")
-        open_streams = 2
+            while open_streams > 0:
+                for key, _events in selector.select():
+                    stream = key.fileobj
+                    chunk = os.read(stream.fileno(), 65536)
+                    if not chunk:
+                        selector.unregister(stream)
+                        open_streams -= 1
+                        continue
+                    # Drenar ambos canales hasta que termine el hijo incluso si falla el disco.
+                    if stream_error is not None:
+                        continue
+                    try:
+                        if key.data == "stdout":
+                            (output or stdout_chunks.append)(chunk)
+                        else:
+                            diagnostic_size += len(chunk)
+                            if output is not None and diagnostic_size > 4 * 1024 * 1024:
+                                raise RuntimeError(_("Excessive programmer diagnostics"))
+                            stderr_chunks.append(chunk)
+                            if on_progress is not None:
+                                on_progress(chunk)
+                    except Exception as exc:
+                        stream_error = exc
 
-        while open_streams > 0:
-            for key, _ in selector.select():
-                stream = key.fileobj
-                chunk = os.read(stream.fileno(), 65536)
-                if not chunk:
-                    selector.unregister(stream)
-                    open_streams -= 1
-                    continue
-                if key.data == "stdout":
-                    stdout_chunks.append(chunk)
-                else:
-                    stderr_chunks.append(chunk)
-                    if on_progress is not None:
-                        on_progress(chunk)
+            stdin_thread.join(timeout=5)
 
-        selector.close()
-        stdin_thread.join(timeout=5)
-        process.wait()
-        try:
-            process.stdout.close()
-            process.stderr.close()
-        except OSError:
-            pass
-
+        if stream_error is not None:
+            raise stream_error
         result = InvocationResult(
             exit_code=process.returncode,
             std_out=b"".join(stdout_chunks),
             std_err=b"".join(stderr_chunks).decode("utf-8", errors="replace"),
         )
-        logger.info("invocation completed %r", result)
+        logger.info("invocation completed, exit code %d", result.exit_code)
         return result
 
 
@@ -253,10 +285,12 @@ class MiniproInvoker:
     LIBUSB_SEPARATOR = "-" * 80
 
     @staticmethod
+    @programmer_access()
     def invoke(
         arguments: Sequence[str],
         stdin_data: Optional[bytes] = None,
         on_progress: Optional[ProgressCallback] = None,
+        output: Optional[Callable[[bytes], None]] = None,
     ) -> InvocationResult:
         executable = find_minipro()
         if executable is None:
@@ -269,6 +303,7 @@ class MiniproInvoker:
             stdin_data=stdin_data,
             on_progress=on_progress,
             env=os.environ.copy(),
+            output=output,
         )
         return MiniproInvoker.filter_libusb_lines(result)
 

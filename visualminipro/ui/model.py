@@ -41,6 +41,7 @@ class MiniproModel(GObject.Object):
     __gsignals__ = {
         # Emitted after the programmer and its chip database are (re)loaded.
         "programmer-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
+        "chip-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
         "devices-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
         "buffer-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
         # Emitted once the SHA1 and MAME lookup for the current buffer are done.

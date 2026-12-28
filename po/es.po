@@ -867,3 +867,169 @@ msgstr "{roms:,} ROM · {machines:,} máquinas"
 
 msgid "◀◀  Read"
 msgstr "◀◀  Leer"
+
+msgid "Comparison cancelled"
+msgstr "Comparación cancelada"
+
+msgid "Select a regular binary file"
+msgstr "Seleccione un archivo binario normal"
+
+msgid "Source changed. Compare again."
+msgstr "La fuente ha cambiado. Repita la comparación."
+
+msgid "Select at most ten files"
+msgstr "Seleccione como máximo diez archivos"
+
+msgid "Firmware Comparator"
+msgstr "Comparador de firmware"
+
+msgid "Open A…"
+msgstr "Abrir A…"
+
+msgid "Open B…"
+msgstr "Abrir B…"
+
+msgid "No file"
+msgstr "Sin archivo"
+
+msgid "Compare"
+msgstr "Comparar"
+
+msgid "Readings"
+msgstr "Lecturas"
+
+msgid "Read to folder…"
+msgstr "Leer en carpeta…"
+
+msgid "Review readings"
+msgstr "Revisar lecturas"
+
+msgid "Export JSON…"
+msgstr "Exportar JSON…"
+
+msgid "Blocks"
+msgstr "Bloques"
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "Underlined bytes differ. Blue marks the current offset. -- means absent."
+msgstr "Los bytes subrayados difieren. El azul señala la posición actual. -- indica un byte ausente."
+
+#, python-brace-format
+msgid "Read only · {chip}"
+msgstr "Solo lectura · {chip}"
+
+msgid "Select a memory in Chip Programming to take readings."
+msgstr "Seleccione una memoria en Programación de chips para realizar lecturas."
+
+msgid "Export JSON report"
+msgstr "Exportar informe JSON"
+
+msgid "Choose a folder for the original readings"
+msgstr "Elija una carpeta para las lecturas originales"
+
+msgid "Choose a local file or folder."
+msgstr "Elija un archivo o una carpeta local."
+
+msgid "Stopping after the active operation…"
+msgstr "Deteniendo tras la operación en curso…"
+
+msgid "Cancelled"
+msgstr "Cancelado"
+
+msgid "Missing chip database or programming algorithms."
+msgstr "Falta la base de datos de chips o los algoritmos de programación."
+
+#, python-brace-format
+msgid "Reading {i} of {n}"
+msgstr "Lectura {i} de {n}"
+
+msgid "Reading…"
+msgstr "Leyendo…"
+
+#, python-brace-format
+msgid "Original readings: {folder}"
+msgstr "Lecturas originales: {folder}"
+
+msgid "Comparing…"
+msgstr "Comparando…"
+
+msgid "Acquisition finished"
+msgstr "Adquisición finalizada"
+
+#, python-brace-format
+msgid "{state} · {n}/{total} · {folder}"
+msgstr "{state} · {n}/{total} · {folder}"
+
+msgid "Expected length unknown."
+msgstr "Longitud esperada desconocida."
+
+#, python-brace-format
+msgid "Variable offsets: {count}"
+msgstr "Posiciones variables: {count}"
+
+msgid "Hash and byte comparison disagree. Check the sources."
+msgstr "El hash y la comparación binaria discrepan. Compruebe las fuentes."
+
+msgid "Incomplete series. Insufficient evidence for a global verdict."
+msgstr "Serie incompleta. Faltan datos para una conclusión global."
+
+msgid "No data in either file."
+msgstr "Ambos archivos están vacíos."
+
+msgid "No differences found."
+msgstr "No se encontraron diferencias."
+
+msgid "Matching readings do not prove that the original firmware is correct."
+msgstr "La coincidencia entre lecturas no demuestra que el firmware original sea correcto."
+
+#, python-brace-format
+msgid "{name} · {size} bytes · SHA-256 {digest}"
+msgstr "{name} · {size} bytes · SHA-256 {digest}"
+
+#, python-brace-format
+msgid "{bytes} differences · {blocks} blocks · {position}"
+msgstr "Diferencias: {bytes} · Bloques: {blocks} · {position}"
+
+msgid "Exporting…"
+msgstr "Exportando…"
+
+#, python-brace-format
+msgid "Report saved to {path}"
+msgstr "Informe guardado en {path}"
+
+msgid "Programmer busy"
+msgstr "Programador ocupado"
+
+msgid "Excessive programmer diagnostics"
+msgstr "Exceso de mensajes de diagnóstico del programador"
+
+msgid "Select a chip and request 2 to 10 readings."
+msgstr "Seleccione un chip y solicite entre 2 y 10 lecturas."
+
+msgid "Invalid expected size"
+msgstr "Tamaño esperado no válido"
+
+msgid "Insufficient disk space for all readings"
+msgstr "Espacio insuficiente para guardar todas las lecturas"
+
+msgid "Programmer detection failed"
+msgstr "Falló la detección del programador"
+
+msgid "The connected programmer has changed."
+msgstr "Ha cambiado el programador conectado."
+
+msgid "The executable or a database has changed."
+msgstr "Ha cambiado el ejecutable o una base de datos."
+
+#, python-brace-format
+msgid "Invalid reading length: {size} bytes"
+msgstr "Longitud de lectura incorrecta: {size} bytes"
+
+#, python-brace-format
+msgid "Reading {number}: {reason}"
+msgstr "Lectura {number}: {reason}"
