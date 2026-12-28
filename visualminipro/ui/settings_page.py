@@ -57,7 +57,8 @@ class SettingsPage(Gtk.Box):
         content.append(self._build_mame_group())
         content.append(self._build_compatibility_group())
         content.append(self._build_diagnostics_group())
-        content.append(self._build_locations_group())
+        self._locations_group = self._build_locations_group()
+        content.append(self._locations_group)
 
     def _on_language_changed(self, row: Adw.ComboRow, _param) -> None:
         settings.language = LANGUAGES[row.get_selected()]
@@ -324,7 +325,6 @@ class SettingsPage(Gtk.Box):
             description=_("Where this build looks for its tools and data on Debian."),
         )
         group.add(property_row(_("minipro binary"), find_minipro() or _("not found")))
-        self._locations_group = group
         group.add(property_row(_("InfoIC database"), str(self._model.infoic_path() or _("not found"))))
         group.add(property_row(_("Logic IC database"), str(logicic_path() or _("not found"))))
         group.add(property_row(_("Algorithms"), str(data_dir())))
