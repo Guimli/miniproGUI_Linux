@@ -20,6 +20,7 @@ APP_DIR_NAME = "visual-minipro"
 
 # Where `make install` puts minipro's data files, plus the usual packaged spots.
 _MINIPRO_SHARE_DIRS = (
+    Path(__file__).resolve().parents[2] / "minipro",
     Path("/usr/local/share/minipro"),
     Path("/usr/share/minipro"),
     Path("/usr/local/share"),

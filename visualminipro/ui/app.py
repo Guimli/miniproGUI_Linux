@@ -11,7 +11,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio  # noqa: E402
+from gi.repository import Adw, Gio, GLib  # noqa: E402
 
 from ..utils import apply_libusb_debug_logging, settings
 from ..i18n import configure
@@ -39,6 +39,8 @@ def main(argv: list[str] | None = None) -> int:
         level=logging.INFO,
         format="%(asctime)s %(levelname)-7s %(name)s: %(message)s",
     )
+    GLib.set_prgname("visual-minipro")
+    GLib.set_application_name("Visual Minipro")
     configure(settings.language)
     application = VisualMiniproApplication()
     return application.run(argv)

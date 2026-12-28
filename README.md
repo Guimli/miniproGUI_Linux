@@ -2,26 +2,24 @@
 
 Interfaz gráfica para programadores XGecu en **Debian 13**, desarrollada con Python, GTK4 y Libadwaita. Permite leer y programar memorias, probar circuitos lógicos y comparar archivos de firmware. El nombre que aparece en el menú de aplicaciones es **Visual Minipro**.
 
-**[Descargar el paquete Debian 1.5.9-2](https://github.com/PunkDevloPer/miniproGUI_Linux_Spanish/releases/download/v1.5.9-2/visual-minipro_1.5.9-2_all.deb)** · [Todas las versiones](https://github.com/PunkDevloPer/miniproGUI_Linux_Spanish/releases)
+**[Descargar el paquete Debian 1.5.9-3](https://github.com/PunkDevloPer/miniproGUI_Linux_Spanish/releases/download/v1.5.9-3/visual-minipro_1.5.9-3_amd64.deb)** · [Todas las versiones](https://github.com/PunkDevloPer/miniproGUI_Linux_Spanish/releases)
 
-Puede comparar archivos BIN sin conectar un programador. Para trabajar con chips necesita instalar también la [herramienta de línea de comandos minipro](#instalar-minipro-para-usar-el-programador).
+**Una sola instalación para Debian 13 en equipos de 64 bits Intel o AMD (amd64).** El paquete incluye la aplicación, MiniPro 0.7.4, las bases de datos de memorias y circuitos lógicos, la base de identificación de ROM de MAME, las traducciones, el icono y las reglas de acceso USB. No tiene que compilar MiniPro ni utilizar la terminal para abrir la aplicación.
 
-## Instalación en Debian 13
+## Instalación desde el escritorio
 
-Descargue el [instalador](https://github.com/PunkDevloPer/miniproGUI_Linux_Spanish/releases/download/v1.5.9-2/visual-minipro_1.5.9-2_all.deb) y su [archivo de comprobación SHA-256](https://github.com/PunkDevloPer/miniproGUI_Linux_Spanish/releases/download/v1.5.9-2/visual-minipro_1.5.9-2_all.deb.sha256) en la misma carpeta. Abra una terminal en esa carpeta y compruebe el paquete antes de instalarlo.
+1. Descargue [visual-minipro_1.5.9-3_amd64.deb](https://github.com/PunkDevloPer/miniproGUI_Linux_Spanish/releases/download/v1.5.9-3/visual-minipro_1.5.9-3_amd64.deb).
+2. Abra el archivo con el instalador de paquetes de su escritorio. Pulse **Instalar** o **Actualizar** y autorice la operación. Debian puede necesitar conexión a Internet para resolver bibliotecas del sistema, como GTK4, Libadwaita, Python y libusb.
+3. Con las operaciones del programador finalizadas, vuelva a conectar el USB para aplicar los permisos. Abra **Visual Minipro** desde el menú de aplicaciones. La comparación de archivos funciona también sin hardware.
+4. Si utiliza un **T56 o T76**, importe una vez los [algoritmos de Xgpro](#algoritmos-para-t56-y-t76) correspondientes a su firmware. Los archivos del fabricante se obtienen por separado.
+
+### Comprobación e instalación desde la terminal (opcional)
+
+Descargue también la [suma SHA-256](https://github.com/PunkDevloPer/miniproGUI_Linux_Spanish/releases/download/v1.5.9-3/visual-minipro_1.5.9-3_amd64.deb.sha256) en la misma carpeta. Si el escritorio no tiene instalador gráfico, use APT desde esa carpeta.
 
 ```bash
-sha256sum --check visual-minipro_1.5.9-2_all.deb.sha256
+sha256sum --check visual-minipro_1.5.9-3_amd64.deb.sha256 && sudo apt install ./visual-minipro_1.5.9-3_amd64.deb
 ```
-
-Si la comprobación es correcta, ejecute lo siguiente.
-
-```bash
-sudo apt install ./visual-minipro_1.5.9-2_all.deb
-visual-minipro
-```
-
-APT instala las dependencias de la interfaz. El paquete incluye los idiomas español e inglés, el comparador, las guías, el lanzador y una página de manual. **Esta versión no incluye el ejecutable minipro, los paquetes de Xgpro ni la base opcional de ROM de MAME.**
 
 Para desinstalar la aplicación, use `sudo apt remove visual-minipro`. Las preferencias y los algoritmos instalados se guardan en la carpeta personal.
 
@@ -67,26 +65,13 @@ Utilice un sistema de archivos local que admita enlaces duros, como ext4, tanto 
 
 [Guía del comparador y formato del informe](docs/03-Technical/Firmware-Comparator.md)
 
-## Instalar minipro para usar el programador
+## Conectar el programador
 
-La aplicación reconoce **TL866A, TL866CS, TL866II+, T48, T56 y T76**. Las operaciones disponibles dependen del modelo, el chip, la versión de minipro y los algoritmos instalados.
+La interfaz reconoce **TL866A, TL866CS, TL866II+, T48, T56 y T76**. Las operaciones disponibles dependen del modelo, el chip y los algoritmos instalados.
 
-Esta interfaz utiliza [minipro de David Griffith](https://gitlab.com/DavidGriffith/minipro). Para compilarlo desde el código fuente, siga las instrucciones del proyecto original. En Debian 13, el procedimiento de referencia es el siguiente.
+El lanzador usa una copia privada de [minipro de David Griffith](https://gitlab.com/DavidGriffith/minipro) en `/usr/lib/visual-minipro/bin/minipro`. Las instalaciones existentes del sistema se conservan. Si había configurado otra ruta en **Ajustes → Ejecutable de minipro**, use el botón de restablecer para volver al ejecutable incluido.
 
-```bash
-sudo apt install git build-essential pkg-config libusb-1.0-0-dev zlib1g-dev
-git clone https://gitlab.com/DavidGriffith/minipro.git
-cd minipro
-make
-sudo make install
-sudo cp udev/*.rules /etc/udev/rules.d/
-sudo udevadm control --reload-rules
-sudo usermod -aG plugdev "$USER"
-```
-
-Cierre la sesión y vuelva a entrar para aplicar la pertenencia al grupo. Reconecte el programador y compruebe la detección con `minipro --version`. No ejecute la interfaz como administrador.
-
-Otros programas con el mismo nombre, entre ellos [minipro-rs](https://github.com/arcturus8081/minipro-rs), usan opciones y formatos de salida diferentes. La interfaz comprueba los candidatos de `PATH` y descarta los incompatibles. En **Ajustes → Ejecutable de minipro** puede consultar la ruta detectada o elegir el ejecutable correcto.
+Si no aparece el dispositivo, compruebe el cable USB y vuelva a detectar el programador. El paquete instala reglas udev con acceso para la sesión local activa. En sistemas antiguos puede necesitar pertenecer al grupo `plugdev` y volver a iniciar sesión. No ejecute la interfaz como administrador.
 
 ### Algoritmos para T56 y T76
 
@@ -105,7 +90,7 @@ La aplicación extrae los algoritmos y genera un archivo `algorithm.xml` para ca
 
 Al leer un chip o abrir un archivo en **Programación de chips**, la aplicación calcula el SHA-1 del búfer en segundo plano. La pestaña de MAME muestra las máquinas que utilizan esa ROM, con su descripción, año, fabricante y nombre de archivo. El comparador utiliza SHA-256 de forma independiente.
 
-Obtenga `mame_roms.db` de [MAME-Embedded-Database](https://github.com/Guimli/MAME-Embedded-Database) y seleccione el archivo en **Ajustes → Base de datos de ROM de MAME**. La búsqueda sigue este orden.
+El instalador publicado incluye `mame_roms.db` con 164.834 registros, procedente del [paquete Linux original](https://github.com/Guimli/miniproGUI_Linux/releases/tag/v1.5.9). Para usar otra versión de [MAME-Embedded-Database](https://github.com/Guimli/MAME-Embedded-Database), elija el archivo en **Ajustes → Base de datos de ROM de MAME**. La búsqueda sigue este orden.
 
 1. Ruta configurada expresamente en Ajustes.
 2. `data/mame_roms.db` junto al código o en `/usr/share/visual-minipro/data/` si se incluyó al construir el paquete.
@@ -115,6 +100,8 @@ Obtenga `mame_roms.db` de [MAME-Embedded-Database](https://github.com/Guimli/MAM
 La base SQLite se abre en modo de solo lectura. El índice de `roms.sha1` usa valores binarios de 20 bytes, las descripciones se descomprimen con zlib y el tamaño se obtiene con `1 << size_pow2`. Sin base de datos siguen disponibles las demás funciones.
 
 ## Ejecutar desde el código fuente
+
+Este apartado es para desarrollo. Al ejecutar desde el repositorio, la interfaz busca minipro en el sistema o en la ruta configurada. La copia privada se instala con el paquete Debian.
 
 ```bash
 sudo apt install git python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 libarchive-tools
@@ -128,11 +115,14 @@ Para una instalación de desarrollo, `./install.sh` crea un lanzador en `~/.loca
 ### Construir el paquete Debian
 
 ```bash
-sudo apt install dpkg-dev fakeroot gettext
-DEB_REVISION=2 ./build-deb.sh
+sudo apt install build-essential dpkg-dev fakeroot gettext git pkg-config libusb-1.0-0-dev zlib1g-dev xz-utils
+git clone https://gitlab.com/DavidGriffith/minipro.git ../minipro
+./build-deb.sh
 ```
 
-El resultado queda en `dist/`. El script obtiene la versión de la aplicación de `visualminipro/minipro/processors/app_info.py`, recompila el catálogo español e incluye la base MAME solo si existe en `data/`. Se puede definir `MAINTAINER` para los metadatos. La opción `--install` instala el paquete generado y `--clean` elimina los directorios de compilación `build/` y `dist/`.
+El constructor compila desde el commit `3e2f4911fa86f72a57ae0ace777342e75da5e7cc` del repositorio local de minipro. Si ya tiene el clon en otra carpeta, indique `MINIPRO_SRC=/ruta/al/clon ./build-deb.sh`. Se incluye el código fuente de esa revisión en `/usr/share/doc/visual-minipro/minipro-source.tar.xz`. La compilación no instala minipro globalmente.
+
+El resultado queda en `dist/` con la arquitectura nativa de Debian. Se pueden definir `DEB_REVISION` y `MAINTAINER`. El script recompila el catálogo español e incluye MAME si existe `data/mame_roms.db`. Para reproducir la versión completa, siga la [guía de la base MAME](data/README.md) antes de compilar. La opción `--install` instala el paquete generado y `--clean` elimina los directorios de compilación `build/` y `dist/`.
 
 ### Pruebas
 
@@ -141,6 +131,8 @@ Ejecute desde la raíz del proyecto con GNU gettext disponible y una sesión gr�
 ```bash
 XDG_CONFIG_HOME="$(mktemp -d)" GSETTINGS_BACKEND=memory python3 -m unittest discover -s tests -v
 ```
+
+Para comprobar un paquete completo de confianza en un entorno sin hardware conectado, ejecute `bash tests/check-deb.sh dist/visual-minipro_1.5.9-3_amd64.deb` con `desktop-file-utils` y `udev` instalados. La prueba extrae el paquete sin instalarlo.
 
 Las pruebas cubren la interpretación de la salida de minipro, los flujos simulados de lectura y escritura, la interfaz, las traducciones, el comparador y MAME. Las pruebas que requieren la base real se omiten cuando falta. El banco manual `python3 -m tests.benchmark_comparator` emplea archivos sintéticos de hasta 1 GiB y necesita espacio temporal suficiente.
 
@@ -153,7 +145,7 @@ La aplicación adapta a Linux la interfaz de Visual Minipro para macOS. GTK4 se 
 | Aplicación instalada | `/usr/share/visual-minipro/` |
 | Preferencias | `~/.config/visual-minipro/settings.json` |
 | Datos del usuario | `~/.local/share/visual-minipro/` |
-| Bases de chips | `infoic.xml` y `logicic.xml` en los directorios de recursos de minipro |
+| Bases de chips | `infoic.xml` y `logicic.xml` en `/usr/share/visual-minipro/minipro/` del paquete |
 | Extracción de paquetes | `bsdtar` de `libarchive-tools`, gzip y Base64 |
 | Traducciones | GNU gettext, `po/es.po` y catálogo compilado `.mo` |
 
