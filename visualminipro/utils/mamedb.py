@@ -16,6 +16,8 @@ that matter here:
 
 from __future__ import annotations
 
+from ..i18n import _
+
 import hashlib
 import logging
 import os
@@ -124,18 +126,18 @@ def find_by_sha1(database_path: Path, sha1_hex: str) -> list[MameMatch]:
     try:
         sha1_blob = bytes.fromhex(sha1_hex)
     except ValueError as exc:
-        raise MameDatabaseError(f"Invalid SHA1: {sha1_hex}") from exc
+        raise MameDatabaseError(_("Invalid SHA1: {sha1_hex}").format(sha1_hex=sha1_hex)) from exc
 
     try:
         # Read-only URI so the database is never modified or journalled.
         connection = sqlite3.connect(f"file:{database_path}?mode=ro", uri=True)
     except sqlite3.Error as exc:
-        raise MameDatabaseError(f"Cannot open database {database_path}: {exc}") from exc
+        raise MameDatabaseError(_("Cannot open database {database_path}: {exc}").format(database_path=database_path, exc=exc)) from exc
 
     try:
         rows = connection.execute(_LOOKUP_SQL, (sha1_blob,)).fetchall()
     except sqlite3.Error as exc:
-        raise MameDatabaseError(f"Database query failed: {exc}") from exc
+        raise MameDatabaseError(_("Database query failed: {exc}").format(exc=exc)) from exc
     finally:
         connection.close()
 
@@ -157,12 +159,12 @@ def database_summary(database_path: Path) -> str:
     try:
         connection = sqlite3.connect(f"file:{database_path}?mode=ro", uri=True)
     except sqlite3.Error as exc:
-        raise MameDatabaseError(f"Cannot open database {database_path}: {exc}") from exc
+        raise MameDatabaseError(_("Cannot open database {database_path}: {exc}").format(database_path=database_path, exc=exc)) from exc
     try:
         roms = connection.execute("SELECT COUNT(*) FROM roms").fetchone()[0]
         machines = connection.execute("SELECT COUNT(*) FROM machines").fetchone()[0]
     except sqlite3.Error as exc:
-        raise MameDatabaseError(f"Database query failed: {exc}") from exc
+        raise MameDatabaseError(_("Database query failed: {exc}").format(exc=exc)) from exc
     finally:
         connection.close()
-    return f"{roms:,} ROMs · {machines:,} machines".replace(",", " ")
+    return _("{roms:,} ROMs · {machines:,} machines").format(roms=roms, machines=machines).replace(",", " ")

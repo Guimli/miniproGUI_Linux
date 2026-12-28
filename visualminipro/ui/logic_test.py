@@ -10,6 +10,8 @@ from typing import Optional
 
 import gi
 
+from ..i18n import _
+
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
@@ -38,7 +40,7 @@ class LogicICTestPage(Gtk.Box):
         self.set_margin_start(12)
         self.set_margin_end(12)
 
-        self._header = TabHeader("Selected Logic IC: None", "application-x-firmware-symbolic")
+        self._header = TabHeader(_("Selected Logic IC: None"), "application-x-firmware-symbolic")
         self.append(self._header)
 
         self._stack = Gtk.Stack()
@@ -72,7 +74,7 @@ class LogicICTestPage(Gtk.Box):
         self._details_panel = DeviceDetailsPanel(expect_logic_chip=True)
         right.append(self._details_panel)
 
-        self._test_button = Gtk.Button(label="Test")
+        self._test_button = Gtk.Button(label=_("Test"))
         self._test_button.add_css_class("suggested-action")
         self._test_button.set_halign(Gtk.Align.START)
         self._test_button.set_sensitive(False)
@@ -109,7 +111,7 @@ class LogicICTestPage(Gtk.Box):
             self._model.logic_ic_details = None
             self._details_panel.set_details(None)
             self._test_button.set_sensitive(False)
-            self._header.set_caption("Selected Logic IC: None")
+            self._header.set_caption(_("Selected Logic IC: None"))
             return
 
         infoic = self._model.infoic_path()
@@ -123,13 +125,13 @@ class LogicICTestPage(Gtk.Box):
             self._model.logic_ic_details = details
             self._details_panel.set_details(details)
             self._test_button.set_sensitive(details.is_logic_chip)
-            self._header.set_caption(f"Selected Logic IC: {details.name}")
+            self._header.set_caption(_("Selected Logic IC: {0}").format(details.name))
 
         def failed(_exc):
             self._model.logic_ic_details = None
             self._details_panel.set_details(None)
             self._test_button.set_sensitive(False)
-            self._header.set_caption("Selected Logic IC: None")
+            self._header.set_caption(_("Selected Logic IC: None"))
 
         run_async(work, done, failed)
 
@@ -154,7 +156,7 @@ class LogicICTestPage(Gtk.Box):
         def failed(exc: Exception):
             self._test_button.set_sensitive(True)
             self._model.logic_ic_test_result = None
-            error_dialog(self._window, "Logic IC Test Error", str(exc))
+            error_dialog(self._window, _("Logic IC Test Error"), str(exc))
 
         run_async(work, done, failed)
 
@@ -172,13 +174,13 @@ class LogicICTestPage(Gtk.Box):
         if result.is_success:
             icon = Gtk.Image.new_from_icon_name("emblem-ok-symbolic")
             icon.add_css_class("success")
-            label = Gtk.Label(label=f"{result.device} passed", xalign=0.0)
+            label = Gtk.Label(label=_("{0} passed").format(result.device), xalign=0.0)
             label.add_css_class("success")
         else:
             icon = Gtk.Image.new_from_icon_name("dialog-error-symbolic")
             icon.add_css_class("error")
             label = Gtk.Label(
-                label=f"{result.device} failed: {result.num_errors} errors encountered",
+                label=_("{0} failed ({1} errors encountered)").format(result.device, result.num_errors),
                 xalign=0.0,
             )
             label.add_css_class("error")
@@ -191,7 +193,7 @@ class LogicICTestPage(Gtk.Box):
             return
 
         caption = Gtk.Label(
-            label="Test vectors — a pin marked with '-' did not match the expected level.",
+            label=_("Test vectors — a pin marked with '-' did not match the expected level."),
             xalign=0.0,
         )
         caption.add_css_class("dim-label")

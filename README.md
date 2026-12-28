@@ -66,9 +66,21 @@ probes each candidate, skips the ones that do not speak the expected dialect,
 and reports them in **Settings → minipro binary**. You can also pin an
 explicit path there.
 
+## Idioma
+
+La aplicación detecta el idioma del sistema al arrancar. En **Ajustes → Idioma**
+(**Settings → Language**) puede seleccionar el idioma del sistema, English o
+Español. Cierre y vuelva a abrir la aplicación para aplicar la preferencia.
+Si falta una traducción se usa el inglés. Los diagnósticos originales de
+MiniPro se conservan. Consulte la [guía de gettext](docs/03-Technical/i18n.md).
+
 ## Install
 
 ### As a Debian package (recommended)
+
+Para compilar el paquete y validar las traducciones en las pruebas se necesita
+el paquete Debian `gettext`. El catálogo compilado se incluye también en el
+repositorio para ejecutar la aplicación directamente.
 
 ```bash
 ./build-deb.sh              # builds dist/visual-minipro_<version>-1_all.deb
@@ -244,13 +256,13 @@ programmer unusable.
 python3 -m unittest discover -s tests -v
 ```
 
-55 tests. 38 are ported from `MiniproUITests/` and use the same real minipro output
+The processor tests are ported from `MiniproUITests/` and use the same real minipro output
 captures — including the T76 quirk where an `FPGA Reset  OK` line follows
 verification, and the negative lookahead that keeps
 `Logic test failed: N errors encountered` from being treated as a fatal error.
 
-The other 21 cover the MAME lookup, using a fixture database built with the
-real schema. Six of them run against `data/mame_roms.db` when it is present
+Additional tests cover the MAME lookup, using a fixture database built with the
+real schema. Seven of them run against `data/mame_roms.db` when it is present
 (and skip when it is not): that auto-detection really resolves to it, that an
 explicit setting still overrides it, and that the 8 KiB Pole Position ROM
 `52342572940489175607BBF5B6CFD05EE9B0F004` still resolves to `polepos` and

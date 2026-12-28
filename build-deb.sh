@@ -39,6 +39,7 @@ fi
 
 command -v dpkg-deb >/dev/null 2>&1 || die "dpkg-deb not found (install dpkg-dev)"
 command -v fakeroot >/dev/null 2>&1 || die "fakeroot not found (sudo apt install fakeroot)"
+command -v msgfmt >/dev/null 2>&1 || die "msgfmt not found (install gettext)"
 
 # --------------------------------------------------------------- version
 
@@ -64,6 +65,9 @@ mkdir -p "$STAGE/DEBIAN" \
 info "Staging application files"
 # Ship the app only - no tests, no caches, no development helpers.
 cp -r "$APP_DIR/visualminipro" "$STAGE$INSTALL_PREFIX/"
+mkdir -p "$STAGE$INSTALL_PREFIX/visualminipro/locale/es/LC_MESSAGES"
+msgfmt --check --check-format "$APP_DIR/po/es.po" \
+    -o "$STAGE$INSTALL_PREFIX/visualminipro/locale/es/LC_MESSAGES/visual-minipro.mo"
 find "$STAGE$INSTALL_PREFIX" -name '__pycache__' -type d -prune -exec rm -rf {} +
 find "$STAGE$INSTALL_PREFIX" -name '*.py[co]' -delete
 

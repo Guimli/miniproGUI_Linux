@@ -4,6 +4,9 @@ Port of MiniproUI/Minipro/ResponseProcessors/MiniproAPIError.swift (Visual Minip
 """
 
 
+from ..i18n import _
+
+
 class MiniproAPIError(Exception):
     """Base class mirroring the Swift MiniproAPIError enum."""
 
@@ -12,19 +15,19 @@ class MiniproAPIError(Exception):
 
     @property
     def description(self) -> str:
-        return "Unknown error"
+        return _("Unknown error")
 
 
 class ProgrammerNotFound(MiniproAPIError):
     @property
     def description(self) -> str:
-        return "Programmer not found"
+        return _("Programmer not found")
 
 
 class ProgrammerInfoUnavailable(MiniproAPIError):
     @property
     def description(self) -> str:
-        return "Programmer info unavailable"
+        return _("Programmer info unavailable")
 
 
 class DeviceNotFound(MiniproAPIError):
@@ -34,7 +37,7 @@ class DeviceNotFound(MiniproAPIError):
 
     @property
     def description(self) -> str:
-        return f"Chip not found: {self.device_id}"
+        return _("Chip not found: {device_id}").format(device_id=self.device_id)
 
 
 class ReadError(MiniproAPIError):
@@ -44,13 +47,13 @@ class ReadError(MiniproAPIError):
 
     @property
     def description(self) -> str:
-        return f"Unknown read error. Exit code: {self.exit_code}"
+        return _("Unknown read error. Exit code: {exit_code}").format(exit_code=self.exit_code)
 
 
 class UnsupportedChip(MiniproAPIError):
     @property
     def description(self) -> str:
-        return "Unsupported chip"
+        return _("Unsupported chip")
 
 
 class InvalidChip(MiniproAPIError):
@@ -61,7 +64,7 @@ class InvalidChip(MiniproAPIError):
 
     @property
     def description(self) -> str:
-        return f"Invalid Chip ID: expected {self.expected}, actual {self.actual}"
+        return _("Invalid Chip ID: expected {expected}, actual {actual}").format(expected=self.expected, actual=self.actual)
 
 
 class UnknownError(MiniproAPIError):
@@ -71,7 +74,7 @@ class UnknownError(MiniproAPIError):
 
     @property
     def description(self) -> str:
-        return f"Unknown error: {self.message}"
+        return _("Unknown error: {message}").format(message=self.message)
 
 
 class IOErrorResult(MiniproAPIError):
@@ -81,7 +84,7 @@ class IOErrorResult(MiniproAPIError):
 
     @property
     def description(self) -> str:
-        return f"IO error: {self.message}"
+        return _("IO error: {message}").format(message=self.message)
 
 
 class ChipIdMismatch(MiniproAPIError):
@@ -92,7 +95,7 @@ class ChipIdMismatch(MiniproAPIError):
 
     @property
     def description(self) -> str:
-        return f"Chip ID mismatch: expected {self.expected}, actual {self.actual}"
+        return _("Chip ID mismatch: expected {expected}, actual {actual}").format(expected=self.expected, actual=self.actual)
 
 
 class FirmwareUpdateError(MiniproAPIError):
@@ -102,7 +105,7 @@ class FirmwareUpdateError(MiniproAPIError):
 
     @property
     def description(self) -> str:
-        return f"Firmware update error: {self.message}"
+        return _("Firmware update error: {message}").format(message=self.message)
 
 
 class IncorrectFileSize(MiniproAPIError):
@@ -113,7 +116,7 @@ class IncorrectFileSize(MiniproAPIError):
 
     @property
     def description(self) -> str:
-        return f"Incorrect file size: expected {self.expected}, actual {self.actual}"
+        return _("Incorrect file size: expected {expected}, actual {actual}").format(expected=self.expected, actual=self.actual)
 
 
 class VerificationFailed(MiniproAPIError):
@@ -150,11 +153,11 @@ class ExecutableNotFound(MiniproAPIError):
     @property
     def description(self) -> str:
         base = (
-            "The 'minipro' command-line tool was not found.\n\n"
+            _("The 'minipro' command-line tool was not found.\n\n"
             "Install it with:\n"
             "  git clone https://gitlab.com/DavidGriffith/minipro.git\n"
-            "  cd minipro && make && sudo make install"
+            "  cd minipro && make && sudo make install")
         )
         if self.searched:
-            return f"{base}\n\nSearched: {self.searched}"
+            return _("{base}\n\nSearched: {searched}").format(base=base, searched=self.searched)
         return base

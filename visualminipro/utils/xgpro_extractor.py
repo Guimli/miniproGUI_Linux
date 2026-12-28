@@ -10,6 +10,8 @@ package rather than macOS's built-in /usr/bin/bsdtar.
 
 from __future__ import annotations
 
+from ..i18n import _
+
 import logging
 import shutil
 from pathlib import Path
@@ -24,8 +26,8 @@ class XgproSoftwareExtractorError(Exception):
 class ToolUnavailable(XgproSoftwareExtractorError):
     def __str__(self) -> str:
         return (
-            "bsdtar was not found. Install it with:\n"
-            "  sudo apt install libarchive-tools"
+            _("bsdtar was not found. Install it with:\n"
+            "  sudo apt install libarchive-tools")
         )
 
 
@@ -35,7 +37,7 @@ class ExtractionFailed(XgproSoftwareExtractorError):
         self.message = message
 
     def __str__(self) -> str:
-        return f"Failed to extract the software bundle: {self.message}"
+        return _("Failed to extract the software bundle: {message}").format(message=self.message)
 
 
 def _find_bsdtar() -> str | None:

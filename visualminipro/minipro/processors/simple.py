@@ -7,6 +7,8 @@ ProgressUpdateProcessor.swift and UpdateFirmwareProcessor.swift
 
 from __future__ import annotations
 
+from ...i18n import _
+
 import re
 from dataclasses import dataclass
 from typing import Optional
@@ -39,7 +41,7 @@ class DeviceIdProcessor:
         if chip_id is not None:
             return chip_id.group(1)
 
-        raise UnknownError("Failed to get device ID")
+        raise UnknownError(_("Failed to get device ID"))
 
 
 class ReadProcessor:
@@ -86,7 +88,7 @@ class WriteProcessor:
         lines = [line for line in result.std_err.split("\n") if line]
         if lines:
             last_line = lines[-1]
-        raise UnknownError(f"{last_line} Exit code: {result.exit_code}")
+        raise UnknownError(_("{last_line} Exit code: {exit_code}").format(last_line=last_line, exit_code=result.exit_code))
 
 
 @dataclass(frozen=True)
@@ -135,4 +137,4 @@ class UpdateFirmwareProcessor:
                     raise FirmwareUpdateError(line)
 
         ensure_no_error(result)
-        raise UnknownError("Failed to update firmware")
+        raise UnknownError(_("Failed to update firmware"))

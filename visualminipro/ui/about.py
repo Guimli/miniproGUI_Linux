@@ -5,6 +5,8 @@ Port of MiniproUI/VisualMiniproInfoView.swift (Visual Minipro 1.5.8).
 
 from __future__ import annotations
 
+from ..i18n import _
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -25,7 +27,7 @@ class AboutPage(Gtk.Box):
         self.set_margin_start(12)
         self.set_margin_end(12)
 
-        self.append(TabHeader("About Visual Minipro", "help-about-symbolic"))
+        self.append(TabHeader(_("About Visual Minipro"), "help-about-symbolic"))
 
         self._content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         scroller = Gtk.ScrolledWindow(child=self._content, vexpand=True)
@@ -44,29 +46,37 @@ class AboutPage(Gtk.Box):
         intro = Gtk.Label(
             xalign=0.0,
             label=(
-                "A GTK4 port of Visual Minipro for Linux, driving the minipro command-line "
+                _("A GTK4 port of Visual Minipro for Linux, driving the minipro command-line "
                 "tool. Both this port and minipro are released under the GNU General Public "
-                "License."
+                "License.")
             ),
         )
         intro.set_wrap(True)
         self._content.append(intro)
 
-        group = Adw.PreferencesGroup(title="Build")
+        group = Adw.PreferencesGroup(title=_("Build"))
         info = self._model.visual_minipro_info
         if info is not None and info.details:
+            labels = {
+                "Version": _("Version"),
+                "Ported from": _("Ported from"),
+                "minipro version": _("minipro version"),
+                "minipro commit date": _("minipro commit date"),
+                "minipro git commit": _("minipro git commit"),
+                "minipro git branch": _("minipro git branch"),
+            }
             for pair in info.details:
-                group.add(property_row(pair.key, pair.value))
+                group.add(property_row(labels.get(pair.key, pair.key), pair.value))
         else:
-            group.add(property_row("Version", APP_VERSION))
+            group.add(property_row(_("Version"), APP_VERSION))
         self._content.append(group)
 
-        links = Adw.PreferencesGroup(title="Upstream Projects")
+        links = Adw.PreferencesGroup(title=_("Upstream Projects"))
         for title, uri in (
-            ("Visual Minipro (macOS original)", "https://github.com/moozzyk/MiniproUI"),
-            ("minipro command-line tool", "https://gitlab.com/DavidGriffith/minipro"),
+            (_("Visual Minipro (macOS original)"), "https://github.com/moozzyk/MiniproUI"),
+            (_("minipro command-line tool"), "https://gitlab.com/DavidGriffith/minipro"),
         ):
             row = Adw.ActionRow(title=title, subtitle=uri)
-            row.add_suffix(Gtk.LinkButton(uri=uri, label="Open", valign=Gtk.Align.CENTER))
+            row.add_suffix(Gtk.LinkButton(uri=uri, label=_("Open"), valign=Gtk.Align.CENTER))
             links.add(row)
         self._content.append(links)

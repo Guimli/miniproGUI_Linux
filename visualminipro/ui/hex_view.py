@@ -12,6 +12,8 @@ from typing import Optional
 
 import gi
 
+from ..i18n import _
+
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gio, GObject, Gtk  # noqa: E402
 
@@ -66,7 +68,7 @@ class BinaryDataView(Gtk.Box):
         )
         self._list_view.add_css_class("monospace")
 
-        self._placeholder = Gtk.Label(label="No data loaded")
+        self._placeholder = Gtk.Label(label=_("No data loaded"))
         self._placeholder.add_css_class("dim-label")
 
         self._stack = Gtk.Stack()

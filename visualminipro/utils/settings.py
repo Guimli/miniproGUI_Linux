@@ -11,6 +11,7 @@ import logging
 import os
 from typing import Any
 
+from ..i18n import LANGUAGES
 from .paths import config_dir
 
 logger = logging.getLogger("visualminipro.settings")
@@ -60,6 +61,18 @@ class Settings:
             temporary.replace(self._path)
         except OSError as exc:
             logger.warning("Could not write settings to %s: %s", self._path, exc)
+
+    @property
+    def language(self) -> str:
+        value = self._values.get("language", "auto")
+        return value if value in LANGUAGES else "auto"
+
+    @language.setter
+    def language(self, value: str) -> None:
+        if value not in LANGUAGES:
+            raise ValueError(value)
+        self._values["language"] = value
+        self._save()
 
     @property
     def favorite_chips(self) -> list[str]:

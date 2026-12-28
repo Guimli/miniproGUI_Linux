@@ -6,6 +6,8 @@ next to a detail area, with the programmer and chip database loaded on start.
 
 from __future__ import annotations
 
+from ..i18n import _
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -28,11 +30,11 @@ from .tasks import run_async
 from .widgets import error_dialog
 
 PAGES = [
-    ("chip-programming", "Chip Programming", "media-flash-symbolic"),
-    ("logic-ic-test", "Logic IC Test", "application-x-firmware-symbolic"),
-    ("programmer-info", "Programmer Info", "computer-chip-symbolic"),
-    ("settings", "Settings", "preferences-system-symbolic"),
-    ("about", "About Visual Minipro", "help-about-symbolic"),
+    ("chip-programming", _("Chip Programming"), "media-flash-symbolic"),
+    ("logic-ic-test", _("Logic IC Test"), "application-x-firmware-symbolic"),
+    ("programmer-info", _("Programmer Info"), "computer-chip-symbolic"),
+    ("settings", _("Settings"), "preferences-system-symbolic"),
+    ("about", _("About Visual Minipro"), "help-about-symbolic"),
 ]
 
 
@@ -70,7 +72,7 @@ class MainWindow(Adw.ApplicationWindow):
         )
         self.set_content(split_view)
 
-        self._status_label.set_label("Detecting programmer…")
+        self._status_label.set_label(_("Detecting programmer…"))
         self.refresh()
 
     def _build_sidebar(self) -> Adw.NavigationPage:
@@ -110,7 +112,7 @@ class MainWindow(Adw.ApplicationWindow):
         toolbar = Adw.ToolbarView(content=sidebar_box)
         header = Adw.HeaderBar()
         refresh_button = Gtk.Button(icon_name="view-refresh-symbolic")
-        refresh_button.set_tooltip_text("Detect the programmer again")
+        refresh_button.set_tooltip_text(_("Detect the programmer again"))
         refresh_button.connect("clicked", lambda _b: self.refresh())
         header.pack_end(refresh_button)
         toolbar.add_top_bar(header)
@@ -121,7 +123,7 @@ class MainWindow(Adw.ApplicationWindow):
         toolbar = Adw.ToolbarView(content=self._stack)
         self._content_header = Adw.HeaderBar()
         toolbar.add_top_bar(self._content_header)
-        self._content_page = Adw.NavigationPage(child=toolbar, title="Chip Programming")
+        self._content_page = Adw.NavigationPage(child=toolbar, title=_("Chip Programming"))
         return self._content_page
 
     def _on_page_selected(self, _list_box: Gtk.ListBox, row) -> None:
@@ -141,32 +143,32 @@ class MainWindow(Adw.ApplicationWindow):
 
         if find_minipro() is None:
             rejected = incompatible_candidates()
-            self._status_label.set_label("minipro not found")
+            self._status_label.set_label(_("minipro not found"))
             if rejected:
                 error_dialog(
                     self,
-                    "No compatible minipro found",
-                    "These binaries are named 'minipro' but do not speak the "
-                    "command-line dialect this application drives:\n\n  "
+                    _("No compatible minipro found"),
+                    _("These binaries are named 'minipro' but do not speak the "
+                    "command-line dialect this application drives:\n\n  ")
                     + "\n  ".join(rejected)
-                    + "\n\nminipro-rs, for instance, uses different option names "
+                    + _("\n\nminipro-rs, for instance, uses different option names "
                     "and output. Install the reference tool from "
                     "https://gitlab.com/DavidGriffith/minipro, or point at it "
-                    "explicitly in Settings → minipro binary.",
+                    "explicitly in Settings → minipro binary."),
                 )
             else:
                 error_dialog(
                     self,
-                    "minipro not found",
-                    "The 'minipro' command-line tool is not installed or not on PATH.\n\n"
+                    _("minipro not found"),
+                    _("The 'minipro' command-line tool is not installed or not on PATH.\n\n"
                     "Install it with:\n"
                     "  sudo apt install build-essential pkg-config libusb-1.0-0-dev zlib1g-dev\n"
                     "  git clone https://gitlab.com/DavidGriffith/minipro.git\n"
-                    "  cd minipro && make && sudo make install",
+                    "  cd minipro && make && sudo make install"),
                 )
             return
 
-        self._status_label.set_label("Detecting programmer…")
+        self._status_label.set_label(_("Detecting programmer…"))
 
         def work():
             return self._model.refresh_blocking()
@@ -175,21 +177,25 @@ class MainWindow(Adw.ApplicationWindow):
             programmer_info, devices = result
             self._model.apply_refresh(programmer_info, devices)
             if programmer_info is None:
-                self._status_label.set_label("No programmer detected")
+                self._status_label.set_label(_("No programmer detected"))
             elif self._model.devices_error is not None:
                 self._status_label.set_label(
-                    f"{programmer_info.model.value} connected — chip list unavailable"
+                    _(
+                        "{programmer_model} connected — chip list unavailable"
+                    ).format(programmer_model=programmer_info.model.value)
                 )
             else:
                 count = len(devices.eeprom_ics) if devices else 0
                 self._status_label.set_label(
-                    f"{programmer_info.model.value} connected — {count} chips"
+                    _(
+                        "{programmer_model} connected — {count} chips"
+                    ).format(programmer_model=programmer_info.model.value, count=count)
                 )
             self._load_about_info()
 
         def failed(exc):
-            self._status_label.set_label("Detection failed")
-            error_dialog(self, "Could not query the programmer", str(exc))
+            self._status_label.set_label(_("Detection failed"))
+            error_dialog(self, _("Could not query the programmer"), str(exc))
 
         run_async(work, done, failed)
 
