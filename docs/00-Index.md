@@ -1,5 +1,7 @@
 # Visual Minipro Linux
 
+- [[03-Technical/Firmware-Comparator|Comparador de firmware · uso y formato del informe]]
+- [[08-Development/Auditoria-Comparator|Comparador de firmware · auditoría pendiente de CLAUDE]]
 - [[03-Technical/i18n|Internacionalización, ajustes y paquete Debian]]
 - [[08-Development/STATUS|Estado, pruebas y revisión pendiente]]
 
