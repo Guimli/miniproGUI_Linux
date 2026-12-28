@@ -35,3 +35,7 @@ Solicitar alcance para ampliar pruebas de interfaz y rutas de hardware
 simulado hasta alcanzar el umbral global. Repetir las siete pruebas MAME
 con la base disponible. Sin pruebas en hardware físico. Solicitar revisión
 de CLAUDE sobre el commit local antes del cierre. No publicar sin autorización.
+
+## Firmware Comparator · 2026-12-28
+
+CODEX /root · [[01-Requirements/Firmware-Comparator-v0.1|Especificación v0.1]] · base `96706e3` de `feature/i18n`. Análisis documental sin programación. Propuesta pendiente de aprobación D1–D10 y revisión CLAUDE. La especificación registra riesgos, trazabilidad y próximos pasos.
