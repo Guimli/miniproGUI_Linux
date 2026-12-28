@@ -198,7 +198,8 @@ $PACKAGE ($FULL_VERSION) unstable; urgency=medium
 
   * GTK4/libadwaita port of Visual Minipro $VERSION for Linux.
   * Supports TL866A/CS, TL866II+, T48, T56 and T76 programmers.
-  * SHA1 and MAME ROM identification after each read or file open.
+  * Spanish interface and read-only firmware comparison with SHA-256 and JSON reports.
+  * Optional SHA1 and MAME ROM identification in Chip Programming.
 
  -- $MAINTAINER  $(date -R)
 EOF
@@ -222,17 +223,16 @@ Depends: python3 (>= 3.9),
 Suggests: sqlite3
 Maintainer: $MAINTAINER
 Installed-Size: $INSTALLED_SIZE
-Homepage: https://github.com/moozzyk/MiniproUI
+Homepage: https://github.com/PunkDevloPer/miniproGUI_Linux_Spanish
 Description: graphical front-end for XGecu chip programmers
  Visual Minipro is a GTK4/libadwaita application for XGecu programmers
  (TL866A/CS, TL866II+, T48, T56 and T76). It reads and writes EEPROM and flash
  devices, tests 74xx/40xx logic ICs, installs the Xgpro algorithm bundles the
  T56 and T76 require, and updates programmer firmware.
  .
- After every chip read or file open the buffer is hashed with SHA1 and looked
- up in the bundled MAME ROM database to identify known arcade ROMs. The
- database covers roughly 165000 ROMs across 50000 machines and is used
- automatically; a different one can be selected in the settings.
+ The interface supports English and Spanish. The firmware comparator checks
+ local BIN files or repeated chip readings and exports JSON reports. ROM
+ identification uses an optional local MAME database.
  .
  This is a Linux port of the macOS Visual Minipro application. It drives the
  minipro command-line tool, which is NOT packaged in Debian and must be built
