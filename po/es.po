@@ -1,0 +1,1035 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Visual Minipro Linux\n"
+"PO-Revision-Date: 2026-12-28 12:00+0100\n"
+"Last-Translator: CODEX\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid ""
+"\n"
+"\n"
+"minipro-rs, for instance, uses different option names and output. Install the reference tool from https://gitlab.com/DavidGriffith/minipro, or point at it explicitly in Settings → minipro binary."
+msgstr ""
+"\n"
+"\n"
+"Por ejemplo, minipro-rs utiliza otras opciones y otro formato de salida. Instale la herramienta de referencia desde https://gitlab.com/DavidGriffith/minipro o indique su ruta en Ajustes → Ejecutable de minipro."
+
+msgid " (found on PATH)"
+msgstr " (encontrado en PATH)"
+
+msgid " (set explicitly)"
+msgstr " (configurado manualmente)"
+
+msgid "A GTK4 port of Visual Minipro for Linux, driving the minipro command-line tool. Both this port and minipro are released under the GNU General Public License."
+msgstr "Adaptación de Visual Minipro a Linux con GTK4 que utiliza la herramienta de línea de comandos minipro. Tanto esta adaptación como minipro se distribuyen bajo la Licencia Pública General de GNU."
+
+msgid "A file in the bundle is smaller than expected and cannot be read."
+msgstr "Un archivo del paquete es más pequeño de lo esperado y no se puede leer."
+
+msgid "About Visual Minipro"
+msgstr "Acerca de Visual Minipro"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Add a chip name or substring"
+msgstr "Añadir un nombre de chip o parte de él"
+
+msgid "After every chip read or file open, the buffer's SHA1 is looked up in this database to identify known arcade ROMs. It comes from the MAME-Embedded-Database project."
+msgstr "Tras leer un chip o abrir un archivo, se busca el SHA1 del búfer en esta base de datos para identificar ROM de máquinas recreativas. Los datos proceden del proyecto MAME-Embedded-Database."
+
+msgid "Algorithms"
+msgstr "Algoritmos"
+
+msgid "Available on"
+msgstr "Disponible en"
+
+msgid "Build"
+msgstr "Compilación"
+
+msgid "Bundle checksum does not match expected value."
+msgstr "La suma de comprobación del paquete no coincide con la esperada."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+#, python-brace-format
+msgid "Cannot open database {database_path}: {exc}"
+msgstr "No se puede abrir la base de datos {database_path}: {exc}"
+
+msgid "Changes take effect when you restart the application."
+msgstr "Los cambios se aplicarán al reiniciar la aplicación."
+
+msgid "Checksum verification was not possible for this bundle."
+msgstr "No se pudo verificar la suma de comprobación de este paquete."
+
+msgid "Checksum verified."
+msgstr "Suma de comprobación verificada."
+
+#, python-brace-format
+msgid "Chip ID mismatch: expected {expected}, actual {actual}"
+msgstr "El ID del chip no coincide: se esperaba {expected} y se obtuvo {actual}"
+
+msgid "Chip Programming"
+msgstr "Programación de chips"
+
+#, python-brace-format
+msgid "Chip not found: {device_id}"
+msgstr "No se encontró el chip: {device_id}"
+
+#, python-brace-format
+msgid "Chips: {0}"
+msgstr "Chips: {0}"
+
+msgid "Clear"
+msgstr "Limpiar"
+
+msgid "Clear the configured path and auto-detect again"
+msgstr "Borrar la ruta configurada y repetir la detección automática"
+
+msgid "Clear the configured path and search PATH again"
+msgstr "Borrar la ruta configurada y volver a buscar en PATH"
+
+msgid "Compatibility"
+msgstr "Compatibilidad"
+
+msgid ""
+"Connect an XGecu programmer over USB and it will be detected automatically.\n"
+"\n"
+"If it is plugged in but not detected, check that your user is in the 'plugdev' group and that minipro's udev rules are installed."
+msgstr ""
+"Conecte un programador XGecu por USB para que se detecte automáticamente.\n"
+"\n"
+"Si está conectado pero no se detecta, compruebe que su usuario pertenece al grupo «plugdev» y que las reglas udev de minipro están instaladas."
+
+msgid "Could not open file"
+msgstr "No se pudo abrir el archivo"
+
+msgid "Could not query the programmer"
+msgstr "No se pudo consultar el programador"
+
+msgid "Could not save file"
+msgstr "No se pudo guardar el archivo"
+
+msgid "Database file"
+msgstr "Archivo de base de datos"
+
+#, python-brace-format
+msgid "Database query failed: {exc}"
+msgstr "Error al consultar la base de datos: {exc}"
+
+msgid "Default VCC verify voltage"
+msgstr "Tensión VCC de verificación predeterminada"
+
+msgid "Default VCC voltage"
+msgstr "Tensión VCC predeterminada"
+
+msgid "Default VDD write voltage"
+msgstr "Tensión VDD de escritura predeterminada"
+
+msgid "Default VPP programming voltage"
+msgstr "Tensión VPP de programación predeterminada"
+
+msgid "Default write pulse"
+msgstr "Pulso de escritura predeterminado"
+
+msgid "Detect the programmer again"
+msgstr "Volver a detectar el programador"
+
+msgid "Detecting programmer…"
+msgstr "Detectando el programador…"
+
+msgid "Detection failed"
+msgstr "Error de detección"
+
+msgid "Device Code"
+msgstr "Código del dispositivo"
+
+msgid "Device Info"
+msgstr "Información del dispositivo"
+
+msgid "Diagnostics"
+msgstr "Diagnóstico"
+
+msgid "Enable libusb debug logging"
+msgstr "Activar el registro de depuración de libusb"
+
+msgid "Extracting Files"
+msgstr "Extrayendo archivos"
+
+msgid "Extracting firmware…"
+msgstr "Extrayendo el firmware…"
+
+#, python-brace-format
+msgid "Failed to extract the software bundle: {message}"
+msgstr "No se pudo extraer el paquete de software: {message}"
+
+msgid "Failed to get device ID"
+msgstr "No se pudo obtener el ID del dispositivo"
+
+msgid "Failed to read a file from the bundle."
+msgstr "No se pudo leer un archivo del paquete."
+
+msgid "Failed to update firmware"
+msgstr "No se pudo actualizar el firmware"
+
+msgid "Failed to verify bundle checksum."
+msgstr "Error al verificar la suma de comprobación del paquete."
+
+msgid "Favorite Chips"
+msgstr "Chips favoritos"
+
+msgid "Favorites only"
+msgstr "Solo favoritos"
+
+msgid "Firmware Update"
+msgstr "Actualización del firmware"
+
+msgid "Firmware Update Failed"
+msgstr "Error al actualizar el firmware"
+
+msgid "Firmware Version"
+msgstr "Versión del firmware"
+
+msgid "Firmware file"
+msgstr "Archivo de firmware"
+
+#, python-brace-format
+msgid "Firmware update error: {message}"
+msgstr "Error al actualizar el firmware: {message}"
+
+msgid "Flash Firmware"
+msgstr "Grabar firmware"
+
+msgid "Flash programmer firmware?"
+msgstr "¿Grabar el firmware del programador?"
+
+msgid "Go to Programmer Info → Software Bundle Installation and select the Xgpro .rar bundle for your firmware version."
+msgstr "Vaya a Información del programador → Instalación del paquete de software y seleccione el paquete .rar de Xgpro para su versión del firmware."
+
+msgid "Hex View"
+msgstr "Vista hexadecimal"
+
+#, python-brace-format
+msgid "IO error: {message}"
+msgstr "Error de entrada/salida: {message}"
+
+msgid "Ignore chip ID mismatch"
+msgstr "Ignorar discrepancias en el ID del chip"
+
+msgid "Ignore file size mismatch"
+msgstr "Ignorar discrepancias en el tamaño del archivo"
+
+msgid "Ignored, incompatible command-line dialect: "
+msgstr "Se han omitido estos ejecutables por usar opciones incompatibles: "
+
+#, python-brace-format
+msgid "Incorrect file size: expected {expected}, actual {actual}"
+msgstr "Tamaño de archivo incorrecto: se esperaba {expected} y se obtuvo {actual}"
+
+msgid "InfoIC database"
+msgstr "Base de datos InfoIC"
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid "Install software bundle?"
+msgstr "¿Instalar el paquete de software?"
+
+msgid "Install…"
+msgstr "Instalar…"
+
+#, python-brace-format
+msgid "Invalid Chip ID: expected {expected}, actual {actual}"
+msgstr "ID de chip no válido: se esperaba {expected} y se obtuvo {actual}"
+
+#, python-brace-format
+msgid "Invalid SHA1: {sha1_hex}"
+msgstr "SHA1 no válido: {sha1_hex}"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Learn more about Software Bundles for T56 and T76 programmers"
+msgstr "Más información sobre los paquetes de software para los programadores T56 y T76"
+
+msgid "Learn more about downloading firmware"
+msgstr "Más información sobre la descarga de firmware"
+
+msgid "Locations"
+msgstr "Ubicaciones"
+
+msgid "Logic IC Test"
+msgstr "Prueba de CI lógicos"
+
+msgid "Logic IC Test Error"
+msgstr "Error en la prueba del CI lógico"
+
+msgid "Logic IC database"
+msgstr "Base de datos de circuitos lógicos"
+
+msgid "MAME Database"
+msgstr "Base de datos MAME"
+
+msgid "MAME ROM Database"
+msgstr "Base de datos de ROM de MAME"
+
+msgid "MAME database"
+msgstr "Base de datos de MAME"
+
+msgid "MAME database unavailable"
+msgstr "Base de datos MAME no disponible"
+
+msgid "Machine"
+msgstr "Máquina"
+
+msgid "Manufactured Date"
+msgstr "Fecha de fabricación"
+
+msgid "Manufacturer"
+msgstr "Fabricante"
+
+#, python-brace-format
+msgid "Match #{0} — {1}{2}"
+msgstr "Coincidencia n.º {0} — {1}{2}"
+
+#, python-brace-format
+msgid "Matches: {0} — Machines: {1}"
+msgstr "Coincidencias: {0} — Máquinas: {1}"
+
+msgid "Memory"
+msgstr "Memoria"
+
+#, python-brace-format
+msgid "Missing algorithms for installed firmware. Install software matching your firmware version, or the latest known version ({0})."
+msgstr "Faltan algoritmos para el firmware instalado. Instale el software correspondiente a su versión del firmware o la última versión conocida ({0})."
+
+#, python-brace-format
+msgid "Missing algorithms for installed firmware. Install software matching your firmware version, or the latest known version: {latest}."
+msgstr "Faltan algoritmos para el firmware instalado. Instale el software correspondiente a su versión del firmware o la última versión conocida: {latest}."
+
+msgid "Missing algorithms for installed firmware. Install software matching your firmware version."
+msgstr "Faltan algoritmos para el firmware instalado. Instale el software correspondiente a su versión del firmware."
+
+#, python-brace-format
+msgid ""
+"Missing algorithms for installed firmware. Matching bundle: {0}\n"
+"Installing any other bundle may update the programmer firmware."
+msgstr ""
+"Faltan algoritmos para el firmware instalado. Paquete compatible: {0}\n"
+"Instalar otro paquete puede actualizar el firmware del programador."
+
+#, python-brace-format
+msgid "Missing algorithms for installed firmware. Matching bundle: {matching}. Installing any other bundle may update the programmer firmware."
+msgstr "Faltan algoritmos para el firmware instalado. Paquete compatible: {matching}. Instalar otro paquete podría actualizar el firmware del programador."
+
+msgid "Model"
+msgstr "Modelo"
+
+msgid "N/A"
+msgstr "N/D"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "No MAME ROM database configured. Set its location in Settings."
+msgstr "No hay ninguna base de datos de ROM de MAME configurada. Indique su ubicación en Ajustes."
+
+msgid "No MAME ROM database found. Set its location in Settings (MAME-Embedded-Database builds it as mame_roms.db)."
+msgstr "No se encontró la base de datos de ROM de MAME. Indique su ubicación en Ajustes (MAME-Embedded-Database la genera como mame_roms.db)."
+
+msgid "No algorithm (.alg) files were found in the bundle."
+msgstr "No se encontraron archivos de algoritmos (.alg) en el paquete."
+
+msgid "No compatible minipro found"
+msgstr "No se encontró una versión compatible de minipro"
+
+msgid "No compatible minipro found on PATH"
+msgstr "No se encontró ningún minipro compatible en PATH"
+
+msgid "No data loaded"
+msgstr "No hay datos cargados"
+
+msgid "No favorites yet"
+msgstr "Aún no hay favoritos"
+
+#, python-brace-format
+msgid "No firmware file found in the bundle (expected {T76_FILE_NAME} or {T56_FILE_NAME})."
+msgstr "No se encontró ningún archivo de firmware en el paquete (se esperaba {T76_FILE_NAME} o {T56_FILE_NAME})."
+
+msgid "No infoic_0.7.4.xml found in minipro's share directory, so the current database is always used."
+msgstr "No se encontró infoic_0.7.4.xml en el directorio de recursos de minipro. Se usará siempre la base de datos actual."
+
+msgid "No match found in the MAME database"
+msgstr "No se encontraron coincidencias en la base de datos MAME"
+
+msgid "No programmer detected"
+msgstr "No se detectó ningún programador"
+
+#, python-brace-format
+msgid "Not found at {path}"
+msgstr "No se encontró en {path}"
+
+msgid "Not found — searched data/, ~/MAME-Embedded-Database/ and minipro's share directory"
+msgstr "No se encontró en data/, ~/MAME-Embedded-Database/ ni en el directorio de recursos de minipro"
+
+#, python-brace-format
+msgid "Not usable: {path}"
+msgstr "No se puede utilizar: {path}"
+
+msgid "OK"
+msgstr "Aceptar"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Open File…"
+msgstr "Abrir archivo…"
+
+msgid "Open binary file"
+msgstr "Abrir archivo binario"
+
+msgid "Overriding this safety check can damage a chip or produce a bad write."
+msgstr "Omitir esta comprobación de seguridad puede dañar el chip o causar errores de escritura."
+
+msgid "Package"
+msgstr "Encapsulado"
+
+msgid "Ported from"
+msgstr "Adaptado de"
+
+msgid "Preparing Algorithms…"
+msgstr "Preparando los algoritmos…"
+
+msgid "Programmer Info"
+msgstr "Información del programador"
+
+msgid "Programmer info unavailable"
+msgstr "Información del programador no disponible"
+
+msgid "Programmer not connected"
+msgstr "Programador desconectado"
+
+msgid "Programmer not found"
+msgstr "No se encontró el programador"
+
+#, python-brace-format
+msgid "Programmer: Minipro {info_model}"
+msgstr "Programador: Minipro {info_model}"
+
+msgid "Programmer: Unknown"
+msgstr "Programador: desconocido"
+
+msgid "Programming Info"
+msgstr "Información de programación"
+
+msgid "Programming algorithms are not installed"
+msgstr "Los algoritmos de programación no están instalados"
+
+#, python-brace-format
+msgid ""
+"Programming algorithms were written to:\n"
+"{algorithms_path}"
+msgstr ""
+"Los algoritmos de programación se guardaron en:\n"
+"{algorithms_path}"
+
+msgid "Protect chip after writing"
+msgstr "Proteger el chip después de escribir"
+
+msgid "Protocol"
+msgstr "Protocolo"
+
+msgid "ROM File"
+msgstr "Archivo ROM"
+
+msgid "Read"
+msgstr "Leer"
+
+msgid "Read Options"
+msgstr "Opciones de lectura"
+
+#, python-brace-format
+msgid ""
+"Read a chip or open a file to search the MAME database.\n"
+"{0}"
+msgstr ""
+"Lea un chip o abra un archivo para buscar en la base de datos MAME.\n"
+"{0}"
+
+#, python-brace-format
+msgid ""
+"Read a chip or open a file to search the MAME database.\n"
+"{0} — {1}"
+msgstr ""
+"Lea un chip o abra un archivo para buscar en la base de datos MAME.\n"
+"{0} — {1}"
+
+msgid "Read buffer size"
+msgstr "Tamaño del búfer de lectura"
+
+msgid "Read the chip contents into the buffer"
+msgstr "Leer el contenido del chip en el búfer"
+
+#, python-brace-format
+msgid "Read the contents of {0} into the buffer."
+msgstr "Leer el contenido de {0} en el búfer."
+
+msgid "Reading Chip Contents Failed"
+msgstr "Error al leer el contenido del chip"
+
+msgid "Reading Chip Contents…"
+msgstr "Leyendo el contenido del chip…"
+
+msgid "Reading Code"
+msgstr "Leyendo código"
+
+msgid "Reading Data"
+msgstr "Leyendo datos"
+
+msgid "Ready to update firmware"
+msgstr "Listo para actualizar el firmware"
+
+msgid "Ready when a file is selected"
+msgstr "Seleccione un archivo para continuar"
+
+msgid "Reflashing"
+msgstr "Reprogramando"
+
+msgid "Remove"
+msgstr "Eliminar"
+
+msgid "Resolved binary"
+msgstr "Ejecutable detectado"
+
+msgid "SHA1: computing…"
+msgstr "SHA1: calculando…"
+
+msgid "SQLite database (*.db)"
+msgstr "Base de datos SQLite (*.db)"
+
+msgid "Save File…"
+msgstr "Guardar archivo…"
+
+msgid "Save buffer"
+msgstr "Guardar búfer"
+
+msgid "Search chips"
+msgstr "Buscar chips"
+
+msgid "Searching the MAME database…"
+msgstr "Buscando en la base de datos MAME…"
+
+msgid "Select Bundle…"
+msgstr "Seleccionar paquete…"
+
+msgid "Select Firmware…"
+msgstr "Seleccionar firmware…"
+
+msgid "Select a chip to see its details"
+msgstr "Seleccione un chip para ver sus detalles"
+
+msgid "Select file"
+msgstr "Seleccionar archivo"
+
+msgid "Select the MAME ROM database"
+msgstr "Seleccionar la base de datos de ROM de MAME"
+
+msgid "Select the minipro executable"
+msgstr "Seleccionar el ejecutable de minipro"
+
+msgid "Select the vendor firmware .dat file for this programmer."
+msgstr "Seleccione el archivo .dat de firmware del fabricante para este programador."
+
+msgid "Selected Chip: None"
+msgstr "Chip seleccionado: ninguno"
+
+#, python-brace-format
+msgid "Selected Chip: {0}"
+msgstr "Chip seleccionado: {0}"
+
+msgid "Selected Logic IC: None"
+msgstr "CI lógico seleccionado: ninguno"
+
+#, python-brace-format
+msgid "Selected Logic IC: {0}"
+msgstr "CI lógico seleccionado: {0}"
+
+#, python-brace-format
+msgid "Selected software bundle does not match the connected programmer ({firmware_model} bundle, {programmer_model} connected)."
+msgstr "El paquete de software seleccionado no corresponde al programador conectado (paquete para {firmware_model}, programador conectado: {programmer_model})."
+
+msgid "Select…"
+msgstr "Seleccionar…"
+
+msgid "Serial Number"
+msgstr "Número de serie"
+
+msgid "Sets LIBUSB_DEBUG=4 for minipro; output goes to the application log."
+msgstr "Establece LIBUSB_DEBUG=4 para minipro y envía la salida al registro de la aplicación."
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Settings file"
+msgstr "Archivo de ajustes"
+
+#, python-brace-format
+msgid "Showing {0} of {1} matches — refine the search"
+msgstr "Se muestran {0} de {1} coincidencias — precise la búsqueda"
+
+msgid "Skip verification after writing"
+msgstr "Omitir la verificación tras la escritura"
+
+msgid "Software Bundle Installation"
+msgstr "Instalación del paquete de software"
+
+msgid "Software Bundle Installed"
+msgstr "Paquete de software instalado"
+
+msgid "Software Bundle file"
+msgstr "Archivo del paquete de software"
+
+msgid "Software Install Failed"
+msgstr "Error al instalar el software"
+
+msgid "Substrings matched against chip names. When the Chip Programming list has 'Favorites only' enabled, it shows just these — unless nothing matches, in which case the full list is shown."
+msgstr "Se buscan estos fragmentos en los nombres de los chips. Al activar «Solo favoritos» en Programación de chips, solo se muestran las coincidencias. Si no hay ninguna, se muestra la lista completa."
+
+msgid "Supply Voltage"
+msgstr "Tensión de alimentación"
+
+msgid "System default"
+msgstr "Idioma del sistema"
+
+msgid "Test"
+msgstr "Probar"
+
+msgid "Test vectors — a pin marked with '-' did not match the expected level."
+msgstr "Vectores de prueba — los pines marcados con «-» no coinciden con el nivel esperado."
+
+msgid ""
+"The 'minipro' command-line tool is not installed or not on PATH.\n"
+"\n"
+"Install it with:\n"
+"  sudo apt install build-essential pkg-config libusb-1.0-0-dev zlib1g-dev\n"
+"  git clone https://gitlab.com/DavidGriffith/minipro.git\n"
+"  cd minipro && make && sudo make install"
+msgstr ""
+"La herramienta de línea de comandos «minipro» no está instalada o no está en PATH.\n"
+"\n"
+"Para instalarla, ejecute:\n"
+"  sudo apt install build-essential pkg-config libusb-1.0-0-dev zlib1g-dev\n"
+"  git clone https://gitlab.com/DavidGriffith/minipro.git\n"
+"  cd minipro && make && sudo make install"
+
+msgid ""
+"The 'minipro' command-line tool was not found.\n"
+"\n"
+"Install it with:\n"
+"  git clone https://gitlab.com/DavidGriffith/minipro.git\n"
+"  cd minipro && make && sudo make install"
+msgstr ""
+"No se encontró la herramienta de línea de comandos «minipro».\n"
+"\n"
+"Para instalarla, ejecute:\n"
+"  git clone https://gitlab.com/DavidGriffith/minipro.git\n"
+"  cd minipro && make && sudo make install"
+
+#, python-brace-format
+msgid "The MAME database was not found at {configured}."
+msgstr "No se encontró la base de datos de MAME en {configured}."
+
+msgid "The T76 always uses the current database."
+msgstr "El T76 siempre usa la base de datos actual."
+
+msgid "The command-line tool this application drives. Leave unset to use the first compatible 'minipro' on PATH."
+msgstr "Herramienta de línea de comandos que utiliza la aplicación. Deje la ruta vacía para usar el primer «minipro» compatible de PATH."
+
+#, python-brace-format
+msgid "The {info_model} loads its programming algorithms from the Xgpro software bundle. Select the vendor .rar archive."
+msgstr "El {info_model} carga sus algoritmos de programación desde el paquete de software Xgpro. Seleccione el archivo .rar del fabricante."
+
+msgid ""
+"These binaries are named 'minipro' but do not speak the command-line dialect this application drives:\n"
+"\n"
+"  "
+msgstr ""
+"Estos ejecutables se llaman «minipro», pero no admiten la sintaxis de línea de comandos que utiliza esta aplicación:\n"
+"\n"
+"  "
+
+msgid "This bundle targets a different programmer model."
+msgstr "Este paquete es para otro modelo de programador."
+
+msgid "This chip is not a logic IC and cannot be tested."
+msgstr "Este chip no es un CI lógico y no se puede probar."
+
+msgid "This programmer does not use algorithm bundles."
+msgstr "Este programador no utiliza paquetes de algoritmos."
+
+msgid "This programmer stores its programming algorithms outside the firmware."
+msgstr "Este programador almacena sus algoritmos de programación fuera del firmware."
+
+msgid "USB Speed"
+msgstr "Velocidad USB"
+
+msgid "Unexpected response format."
+msgstr "Formato de respuesta inesperado."
+
+msgid "Unknown error"
+msgstr "Error desconocido"
+
+#, python-brace-format
+msgid "Unknown error: {message}"
+msgstr "Error desconocido: {message}"
+
+#, python-brace-format
+msgid "Unknown read error. Exit code: {exit_code}"
+msgstr "Error de lectura desconocido. Código de salida: {exit_code}"
+
+msgid "Unprotect chip before writing"
+msgstr "Desproteger el chip antes de escribir"
+
+msgid "Unsupported chip"
+msgstr "Chip no compatible"
+
+msgid "Update…"
+msgstr "Actualizar…"
+
+msgid "Updating firmware…"
+msgstr "Actualizando el firmware…"
+
+msgid "Upstream Projects"
+msgstr "Proyectos originales"
+
+msgid "Use legacy InfoIC database"
+msgstr "Usar la base de datos InfoIC antigua"
+
+msgid "Vector count"
+msgstr "Número de vectores"
+
+msgid "Verifying Data…"
+msgstr "Verificando datos…"
+
+msgid "Version"
+msgstr "Versión"
+
+msgid "Visual Minipro (macOS original)"
+msgstr "Visual Minipro (original para macOS)"
+
+msgid "Warnings"
+msgstr "Advertencias"
+
+msgid "Where this build looks for its tools and data on Debian."
+msgstr "Rutas donde esta versión busca herramientas y datos en Debian."
+
+msgid "Working…"
+msgstr "Procesando…"
+
+msgid "Write"
+msgstr "Escribir"
+
+msgid "Write  ▶▶"
+msgstr "Escribir  ▶▶"
+
+msgid "Write Complete"
+msgstr "Escritura finalizada"
+
+msgid "Write Failure"
+msgstr "Error de escritura"
+
+msgid "Write Options"
+msgstr "Opciones de escritura"
+
+msgid "Write buffer size"
+msgstr "Tamaño del búfer de escritura"
+
+msgid "Write the buffer to the chip"
+msgstr "Escribir el contenido del búfer en el chip"
+
+#, python-brace-format
+msgid "Write {0} bytes to {1}. This overwrites the chip contents."
+msgstr "Escribir {0} bytes en {1}. Se sobrescribirá el contenido del chip."
+
+msgid "Writing Chip Contents…"
+msgstr "Escribiendo el contenido del chip…"
+
+msgid "Writing Code"
+msgstr "Escribiendo código"
+
+msgid "Writing Data"
+msgstr "Escribiendo datos"
+
+msgid ""
+"bsdtar was not found. Install it with:\n"
+"  sudo apt install libarchive-tools"
+msgstr ""
+"No se encontró bsdtar. Para instalarlo, ejecute:\n"
+"  sudo apt install libarchive-tools"
+
+msgid "infoic.xml could not be found."
+msgstr "No se encontró infoic.xml."
+
+msgid "minipro binary"
+msgstr "Ejecutable de minipro"
+
+msgid "minipro command-line tool"
+msgstr "Herramienta de línea de comandos minipro"
+
+msgid "minipro commit date"
+msgstr "Fecha del commit de minipro"
+
+msgid "minipro git branch"
+msgstr "Rama de Git de minipro"
+
+msgid "minipro git commit"
+msgstr "Commit de Git de minipro"
+
+msgid "minipro not found"
+msgstr "No se encontró minipro"
+
+msgid "minipro version"
+msgstr "Versión de minipro"
+
+msgid "minipro's infoic.xml / logicic.xml could not be found in /usr/local/share/minipro or /usr/share/minipro."
+msgstr "No se encontraron los archivos infoic.xml y logicic.xml de minipro en /usr/local/share/minipro ni en /usr/share/minipro."
+
+msgid "not found"
+msgstr "no se encontró"
+
+#, python-brace-format
+msgid "read from {0}"
+msgstr "leído de {0}"
+
+#, python-brace-format
+msgid "{0} failed ({1} errors encountered)"
+msgstr "{0} no superó la prueba (errores detectados: {1})"
+
+#, python-brace-format
+msgid "{0} passed"
+msgstr "{0} superó la prueba"
+
+#, python-brace-format
+msgid "{0} written successfully."
+msgstr "Se escribió correctamente en {0}."
+
+#, python-brace-format
+msgid ""
+"{base}\n"
+"\n"
+"Searched: {searched}"
+msgstr ""
+"{base}\n"
+"\n"
+"Se buscó en: {searched}"
+
+#, python-brace-format
+msgid "{last_line} Exit code: {exit_code}"
+msgstr "{last_line} Código de salida: {exit_code}"
+
+#, python-brace-format
+msgid ""
+"{name} will be extracted and its programming algorithms installed.\n"
+"\n"
+"If the bundle firmware differs from the installed firmware, the programmer will also be reflashed. Do not unplug it during the process."
+msgstr ""
+"Se extraerá {name} y se instalarán sus algoritmos de programación.\n"
+"\n"
+"Si el firmware del paquete difiere del instalado, también se regrabará el firmware del programador. No desconecte el programador durante el proceso."
+
+#, python-brace-format
+msgid ""
+"{name} will be written to the programmer's firmware.\n"
+"\n"
+"Interrupting this or using the wrong file can leave the programmer unusable. Do not unplug it during the update."
+msgstr ""
+"Se grabará {name} como firmware del programador.\n"
+"\n"
+"Interrumpir la operación o usar un archivo incorrecto puede inutilizar el programador. No lo desconecte durante la actualización."
+
+#, python-brace-format
+msgid "{programmer_model} connected — chip list unavailable"
+msgstr "{programmer_model} conectado — lista de chips no disponible"
+
+#, python-brace-format
+msgid "{programmer_model} connected — {count} chips"
+msgstr "{programmer_model} conectado — chips: {count}"
+
+#, python-brace-format
+msgid "{roms:,} ROMs · {machines:,} machines"
+msgstr "{roms:,} ROM · {machines:,} máquinas"
+
+msgid "◀◀  Read"
+msgstr "◀◀  Leer"
+
+msgid "Comparison cancelled"
+msgstr "Comparación cancelada"
+
+msgid "Select a regular binary file"
+msgstr "Seleccione un archivo binario normal"
+
+msgid "Source changed. Compare again."
+msgstr "La fuente ha cambiado. Repita la comparación."
+
+msgid "Select at most ten files"
+msgstr "Seleccione como máximo diez archivos"
+
+msgid "Firmware Comparator"
+msgstr "Comparador de firmware"
+
+msgid "Open A…"
+msgstr "Abrir A…"
+
+msgid "Open B…"
+msgstr "Abrir B…"
+
+msgid "No file"
+msgstr "Sin archivo"
+
+msgid "Compare"
+msgstr "Comparar"
+
+msgid "Readings"
+msgstr "Lecturas"
+
+msgid "Read to folder…"
+msgstr "Leer en carpeta…"
+
+msgid "Review readings"
+msgstr "Revisar lecturas"
+
+msgid "Export JSON…"
+msgstr "Exportar JSON…"
+
+msgid "Blocks"
+msgstr "Bloques"
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "Underlined bytes differ. Blue marks the current offset. -- means absent."
+msgstr "Los bytes subrayados difieren. El azul señala la posición actual. -- indica un byte ausente."
+
+#, python-brace-format
+msgid "Read only · {chip}"
+msgstr "Solo lectura · {chip}"
+
+msgid "Select a memory in Chip Programming to take readings."
+msgstr "Seleccione una memoria en Programación de chips para realizar lecturas."
+
+msgid "Export JSON report"
+msgstr "Exportar informe JSON"
+
+msgid "Choose a folder for the original readings"
+msgstr "Elija una carpeta para las lecturas originales"
+
+msgid "Choose a local file or folder."
+msgstr "Elija un archivo o una carpeta local."
+
+msgid "Stopping after the active operation…"
+msgstr "Deteniendo tras la operación en curso…"
+
+msgid "Cancelled"
+msgstr "Cancelado"
+
+msgid "Missing chip database or programming algorithms."
+msgstr "Falta la base de datos de chips o los algoritmos de programación."
+
+#, python-brace-format
+msgid "Reading {i} of {n}"
+msgstr "Lectura {i} de {n}"
+
+msgid "Reading…"
+msgstr "Leyendo…"
+
+#, python-brace-format
+msgid "Original readings: {folder}"
+msgstr "Lecturas originales: {folder}"
+
+msgid "Comparing…"
+msgstr "Comparando…"
+
+msgid "Acquisition finished"
+msgstr "Adquisición finalizada"
+
+#, python-brace-format
+msgid "{state} · {n}/{total} · {folder}"
+msgstr "{state} · {n}/{total} · {folder}"
+
+msgid "Expected length unknown."
+msgstr "Longitud esperada desconocida."
+
+#, python-brace-format
+msgid "Variable offsets: {count}"
+msgstr "Posiciones variables: {count}"
+
+msgid "Hash and byte comparison disagree. Check the sources."
+msgstr "El hash y la comparación binaria discrepan. Compruebe las fuentes."
+
+msgid "Incomplete series. Insufficient evidence for a global verdict."
+msgstr "Serie incompleta. Faltan datos para una conclusión global."
+
+msgid "No data in either file."
+msgstr "Ambos archivos están vacíos."
+
+msgid "No differences found."
+msgstr "No se encontraron diferencias."
+
+msgid "Matching readings do not prove that the original firmware is correct."
+msgstr "La coincidencia entre lecturas no demuestra que el firmware original sea correcto."
+
+#, python-brace-format
+msgid "{name} · {size} bytes · SHA-256 {digest}"
+msgstr "{name} · {size} bytes · SHA-256 {digest}"
+
+#, python-brace-format
+msgid "{bytes} differences · {blocks} blocks · {position}"
+msgstr "Diferencias: {bytes} · Bloques: {blocks} · {position}"
+
+msgid "Exporting…"
+msgstr "Exportando…"
+
+#, python-brace-format
+msgid "Report saved to {path}"
+msgstr "Informe guardado en {path}"
+
+msgid "Programmer busy"
+msgstr "Programador ocupado"
+
+msgid "Excessive programmer diagnostics"
+msgstr "Exceso de mensajes de diagnóstico del programador"
+
+msgid "Select a chip and request 2 to 10 readings."
+msgstr "Seleccione un chip y solicite entre 2 y 10 lecturas."
+
+msgid "Invalid expected size"
+msgstr "Tamaño esperado no válido"
+
+msgid "Insufficient disk space for all readings"
+msgstr "Espacio insuficiente para guardar todas las lecturas"
+
+msgid "Programmer detection failed"
+msgstr "Falló la detección del programador"
+
+msgid "The connected programmer has changed."
+msgstr "Ha cambiado el programador conectado."
+
+msgid "The executable or a database has changed."
+msgstr "Ha cambiado el ejecutable o una base de datos."
+
+#, python-brace-format
+msgid "Invalid reading length: {size} bytes"
+msgstr "Longitud de lectura incorrecta: {size} bytes"
+
+#, python-brace-format
+msgid "Reading {number}: {reason}"
+msgstr "Lectura {number}: {reason}"

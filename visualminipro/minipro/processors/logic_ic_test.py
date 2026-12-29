@@ -6,6 +6,8 @@ Port of MiniproUI/Minipro/ResponseProcessors/LogicICTestProcessor.swift
 
 from __future__ import annotations
 
+from ...i18n import _
+
 import re
 from dataclasses import dataclass, field
 
@@ -50,7 +52,7 @@ class LogicICTestProcessor:
 
         lines = [line for line in result.std_out_string.split("\n") if line]
         if not lines:
-            raise UnknownError("Unexpected response format.")
+            raise UnknownError(_("Unexpected response format."))
 
         num_errors_match = _NUM_ERRORS.search(result.std_err)
         try:

@@ -6,6 +6,8 @@ Port of the MiniproModel ObservableObject in MiniproUI/ContentView.swift
 
 from __future__ import annotations
 
+from ..i18n import _
+
 from typing import Optional
 
 import gi
@@ -39,6 +41,7 @@ class MiniproModel(GObject.Object):
     __gsignals__ = {
         # Emitted after the programmer and its chip database are (re)loaded.
         "programmer-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
+        "chip-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
         "devices-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
         "buffer-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
         # Emitted once the SHA1 and MAME lookup for the current buffer are done.
@@ -98,10 +101,10 @@ class MiniproModel(GObject.Object):
         if database_path is None:
             configured = settings.mame_database_path
             message = (
-                f"The MAME database was not found at {configured}."
+                _("The MAME database was not found at {configured}.").format(configured=configured)
                 if configured
-                else "No MAME ROM database found. Set its location in Settings "
-                     "(MAME-Embedded-Database builds it as mame_roms.db)."
+                else _("No MAME ROM database found. Set its location in Settings "
+                     "(MAME-Embedded-Database builds it as mame_roms.db).")
             )
             return sha1, None, MameDatabaseError(message)
 
@@ -144,8 +147,8 @@ class MiniproModel(GObject.Object):
         logicic = logicic_path()
         if infoic is None or logicic is None:
             self.devices_error = FileNotFoundError(
-                "minipro's infoic.xml / logicic.xml could not be found in "
-                "/usr/local/share/minipro or /usr/share/minipro."
+                _("minipro's infoic.xml / logicic.xml could not be found in "
+                "/usr/local/share/minipro or /usr/share/minipro.")
             )
             return None
         try:

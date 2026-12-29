@@ -12,6 +12,8 @@ from typing import Callable, Iterable, Optional
 
 import gi
 
+from ..i18n import _
+
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
@@ -124,11 +126,9 @@ class ErrorBanner(Gtk.Box):
 
 def programmer_not_connected_banner() -> ErrorBanner:
     return ErrorBanner(
-        title="Programmer not connected",
+        title=_("Programmer not connected"),
         body=(
-            "Connect an XGecu programmer over USB and it will be detected automatically.\n\n"
-            "If it is plugged in but not detected, check that your user is in the "
-            "'plugdev' group and that minipro's udev rules are installed."
+            _("Connect an XGecu programmer over USB and it will be detected automatically.\n\nIf it is plugged in but not detected, check that your user is in the 'plugdev' group and that minipro's udev rules are installed.")
         ),
         icon_name="dialog-information-symbolic",
     )
@@ -136,17 +136,16 @@ def programmer_not_connected_banner() -> ErrorBanner:
 
 def missing_algorithms_banner(detail: str = "") -> ErrorBanner:
     banner = ErrorBanner(
-        title="Programming algorithms are not installed",
+        title=_("Programming algorithms are not installed"),
         body=(
             detail
-            or "This programmer stores its programming algorithms outside the firmware."
+            or _("This programmer stores its programming algorithms outside the firmware.")
         ),
     )
     hint = Gtk.Label(
         xalign=0.0,
         label=(
-            "Go to Programmer Info → Software Bundle Installation and select the "
-            "Xgpro .rar bundle for your firmware version."
+            _("Go to Programmer Info → Software Bundle Installation and select the Xgpro .rar bundle for your firmware version.")
         ),
     )
     hint.set_wrap(True)
@@ -161,7 +160,7 @@ def option_toggle_row(title: str, active: bool, show_warning: bool) -> Adw.Switc
     if show_warning:
         icon = Gtk.Image.new_from_icon_name("dialog-warning-symbolic")
         icon.add_css_class("warning")
-        icon.set_tooltip_text("Overriding this safety check can damage a chip or produce a bad write.")
+        icon.set_tooltip_text(_("Overriding this safety check can damage a chip or produce a bad write."))
         row.add_prefix(icon)
     return row
 
@@ -177,7 +176,7 @@ class SearchableList(Gtk.Box):
         self,
         on_selection_changed: Callable[[Optional[str]], None],
         show_filter_toggle: bool = False,
-        filter_toggle_label: str = "Favorites only",
+        filter_toggle_label: Optional[str] = None,
         additional_filter: Optional[Callable[[list[str]], list[str]]] = None,
     ):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -187,13 +186,13 @@ class SearchableList(Gtk.Box):
         self._selected: Optional[str] = None
         self._suppress_signal = False
 
-        self._search = Gtk.SearchEntry(placeholder_text="Search chips")
+        self._search = Gtk.SearchEntry(placeholder_text=_("Search chips"))
         self._search.connect("search-changed", lambda _entry: self._refilter())
         self.append(self._search)
 
         self._filter_toggle: Optional[Gtk.CheckButton] = None
         if show_filter_toggle:
-            self._filter_toggle = Gtk.CheckButton(label=filter_toggle_label, active=True)
+            self._filter_toggle = Gtk.CheckButton(label=filter_toggle_label or _("Favorites only"), active=True)
             self._filter_toggle.connect("toggled", lambda _button: self._refilter())
             self.append(self._filter_toggle)
 
@@ -265,10 +264,10 @@ class SearchableList(Gtk.Box):
 
         if len(visible) > len(capped):
             self._count_label.set_label(
-                f"Showing {len(capped)} of {len(visible)} matches — refine the search"
+                _("Showing {0} of {1} matches — refine the search").format(len(capped), len(visible))
             )
         else:
-            self._count_label.set_label(f"{len(visible)} chips")
+            self._count_label.set_label(_("Chips: {0}").format(len(visible)))
 
     def _on_row_selected(self, _list_box: Gtk.ListBox, row: Optional[Gtk.ListBoxRow]) -> None:
         if self._suppress_signal:
@@ -308,7 +307,7 @@ class ProgressDialog(Adw.Window):
         self._label.set_wrap(True)
         content.append(self._label)
 
-        self._progress = Gtk.ProgressBar(show_text=True, text="Working…")
+        self._progress = Gtk.ProgressBar(show_text=True, text=_("Working…"))
         content.append(self._progress)
 
         self._detail = Gtk.Label(xalign=0.0, label="")
@@ -330,7 +329,14 @@ class ProgressDialog(Adw.Window):
         self._pulsing = False
         self._progress.set_fraction(max(0.0, min(1.0, percentage / 100.0)))
         self._progress.set_text(f"{percentage}%")
-        self._detail.set_label(operation)
+        labels = {
+            "Reading Code": _("Reading Code"),
+            "Writing Code": _("Writing Code"),
+            "Reading Data": _("Reading Data"),
+            "Writing Data": _("Writing Data"),
+            "Reflashing": _("Reflashing"),
+        }
+        self._detail.set_label(labels.get(" ".join(operation.split()), operation))
 
     def pulse(self) -> None:
         self._pulsing = True
@@ -340,7 +346,7 @@ class ProgressDialog(Adw.Window):
 def error_dialog(parent: Gtk.Window, heading: str, message: str) -> None:
     """Port of the SwiftUI .alert(item:) error presentation."""
     dialog = Adw.AlertDialog(heading=heading, body=message)
-    dialog.add_response("ok", "OK")
+    dialog.add_response("ok", _("OK"))
     dialog.set_default_response("ok")
     dialog.set_close_response("ok")
     dialog.present(parent)

@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import gi
 
+from ..i18n import _
+
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk  # noqa: E402
 
@@ -57,22 +59,21 @@ class MameResultsView(Gtk.Box):
 
     def show_idle(self) -> None:
         self._clear_results()
-        self._status.set_label("No data loaded")
+        self._status.set_label(_("No data loaded"))
         database_path = find_database(settings.mame_database_path)
         if database_path is None:
             self._set_detail(
-                "No MAME ROM database configured. Set its location in Settings."
+                _("No MAME ROM database configured. Set its location in Settings.")
             )
             return
         try:
             summary = database_summary(database_path)
             self._set_detail(
-                f"Read a chip or open a file to search the MAME database.\n"
-                f"{database_path} — {summary}"
+                _("Read a chip or open a file to search the MAME database.\n{0} — {1}").format(database_path, summary)
             )
         except Exception:  # noqa: BLE001
             self._set_detail(
-                f"Read a chip or open a file to search the MAME database.\n{database_path}"
+                _("Read a chip or open a file to search the MAME database.\n{0}").format(database_path)
             )
 
     def _set_detail(self, text: str) -> None:
@@ -82,12 +83,12 @@ class MameResultsView(Gtk.Box):
 
     def show_searching(self) -> None:
         self._clear_results()
-        self._status.set_label("Searching the MAME database…")
+        self._status.set_label(_("Searching the MAME database…"))
         self._set_detail("")
 
     def show_error(self, error: Exception) -> None:
         self._clear_results()
-        self._status.set_label("MAME database unavailable")
+        self._status.set_label(_("MAME database unavailable"))
         self._set_detail(str(error))
 
     def show_matches(self, matches: list[MameMatch]) -> None:
@@ -97,13 +98,12 @@ class MameResultsView(Gtk.Box):
         self._set_detail("")
 
         if not matches:
-            self._status.set_label("No match found in the MAME database")
+            self._status.set_label(_("No match found in the MAME database"))
             return
 
         machines = len({match.machine_name for match in matches})
         self._status.set_label(
-            f"{len(matches)} match{'es' if len(matches) != 1 else ''} "
-            f"across {machines} machine{'s' if machines != 1 else ''}"
+            _("Matches: {0} — Machines: {1}").format(len(matches), machines)
         )
 
         for index, match in enumerate(matches, start=1):
@@ -121,7 +121,7 @@ class MameResultsView(Gtk.Box):
         year = f" ({match.year})" if match.year else ""
         title = Gtk.Label(
             xalign=0.0,
-            label=f"Match #{index} — {match.machine_description}{year}",
+            label=_("Match #{0} — {1}{2}").format(index, match.machine_description, year),
             selectable=True,
         )
         title.add_css_class("heading")
@@ -135,9 +135,9 @@ class MameResultsView(Gtk.Box):
         grid.set_margin_end(12)
 
         fields = (
-            ("ROM File", match.rom_name, True),
-            ("Machine", match.machine_name, True),
-            ("Manufacturer", match.manufacturer, False),
+            (_("ROM File"), match.rom_name, True),
+            (_("Machine"), match.machine_name, True),
+            (_("Manufacturer"), match.manufacturer, False),
         )
         for row_index, (label, value, monospace) in enumerate(fields):
             name_label = Gtk.Label(label=label, xalign=0.0)

@@ -11,6 +11,8 @@ from typing import Optional
 
 import gi
 
+from ..i18n import _
+
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
@@ -48,7 +50,7 @@ class ChipProgrammingPage(Gtk.Box):
         self.set_margin_start(12)
         self.set_margin_end(12)
 
-        self._header = TabHeader("Selected Chip: None", "media-flash-symbolic")
+        self._header = TabHeader(_("Selected Chip: None"), "media-flash-symbolic")
         self.append(self._header)
 
         columns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
@@ -75,7 +77,7 @@ class ChipProgrammingPage(Gtk.Box):
 
         # Buffer identity, shared by both tabs: size and SHA1 of what is loaded.
         info_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        self._size_label = Gtk.Label(xalign=0.0, label="No data loaded")
+        self._size_label = Gtk.Label(xalign=0.0, label=_("No data loaded"))
         self._size_label.add_css_class("heading")
         info_bar.append(self._size_label)
 
@@ -98,10 +100,10 @@ class ChipProgrammingPage(Gtk.Box):
 
         self._buffer_stack = Adw.ViewStack()
         self._buffer_stack.add_titled_with_icon(
-            self._hex_view, "hex", "Hex View", "view-list-symbolic"
+            self._hex_view, "hex", _("Hex View"), "view-list-symbolic"
         )
         self._buffer_stack.add_titled_with_icon(
-            self._mame_view, "mame", "MAME Database", "system-search-symbolic"
+            self._mame_view, "mame", _("MAME Database"), "system-search-symbolic"
         )
         self._buffer_stack.set_vexpand(True)
 
@@ -117,16 +119,16 @@ class ChipProgrammingPage(Gtk.Box):
         box.append(frame)
 
         buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        open_button = Gtk.Button(label="Open File…")
+        open_button = Gtk.Button(label=_("Open File…"))
         open_button.connect("clicked", self._on_open_file)
         buttons.append(open_button)
 
-        self._save_button = Gtk.Button(label="Save File…")
+        self._save_button = Gtk.Button(label=_("Save File…"))
         self._save_button.connect("clicked", self._on_save_file)
         self._save_button.set_sensitive(False)
         buttons.append(self._save_button)
 
-        self._clear_button = Gtk.Button(label="Clear")
+        self._clear_button = Gtk.Button(label=_("Clear"))
         self._clear_button.connect("clicked", lambda _b: self._model.set_buffer(None))
         self._clear_button.set_sensitive(False)
         buttons.append(self._clear_button)
@@ -137,14 +139,14 @@ class ChipProgrammingPage(Gtk.Box):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         box.set_valign(Gtk.Align.CENTER)
 
-        self._read_button = Gtk.Button(label="◀◀  Read")
-        self._read_button.set_tooltip_text("Read the chip contents into the buffer")
+        self._read_button = Gtk.Button(label=_("◀◀  Read"))
+        self._read_button.set_tooltip_text(_("Read the chip contents into the buffer"))
         self._read_button.add_css_class("suggested-action")
         self._read_button.connect("clicked", self._on_read_clicked)
         box.append(self._read_button)
 
-        self._write_button = Gtk.Button(label="Write  ▶▶")
-        self._write_button.set_tooltip_text("Write the buffer to the chip")
+        self._write_button = Gtk.Button(label=_("Write  ▶▶"))
+        self._write_button.set_tooltip_text(_("Write the buffer to the chip"))
         self._write_button.add_css_class("destructive-action")
         self._write_button.connect("clicked", self._on_write_clicked)
         box.append(self._write_button)
@@ -223,18 +225,15 @@ class ChipProgrammingPage(Gtk.Box):
                 latest = XgproFirmwareUtils.get_latest_software_name(info.model)
                 if matching:
                     detail = (
-                        f"Missing algorithms for installed firmware. Matching bundle: {matching}\n"
-                        "Installing any other bundle may update the programmer firmware."
+                        _("Missing algorithms for installed firmware. Matching bundle: {0}\nInstalling any other bundle may update the programmer firmware.").format(matching)
                     )
                 elif latest:
                     detail = (
-                        "Missing algorithms for installed firmware. Install software matching "
-                        f"your firmware version, or the latest known version: {latest}."
+                        _("Missing algorithms for installed firmware. Install software matching your firmware version, or the latest known version ({0}).").format(latest)
                     )
                 else:
                     detail = (
-                        "Missing algorithms for installed firmware. Install software matching "
-                        "your firmware version."
+                        _("Missing algorithms for installed firmware. Install software matching your firmware version.")
                     )
         self._missing_algorithms_box.append(missing_algorithms_banner(detail))
 
@@ -250,7 +249,7 @@ class ChipProgrammingPage(Gtk.Box):
         self._sync_buttons()
 
         if buffer is None:
-            self._size_label.set_label("No data loaded")
+            self._size_label.set_label(_("No data loaded"))
             self._sha1_label.set_label("")
             self._source_label.set_label("")
             self._mame_view.show_idle()
@@ -260,7 +259,7 @@ class ChipProgrammingPage(Gtk.Box):
         self._size_label.set_label(format_byte_count(len(buffer)))
         self._source_label.set_label(f"— {source}" if source else "")
         self._source_label.set_tooltip_text(source or "")
-        self._sha1_label.set_label("SHA1: computing…")
+        self._sha1_label.set_label(_("SHA1: computing…"))
         self._mame_view.show_searching()
         self._start_analysis()
 
@@ -302,40 +301,33 @@ class ChipProgrammingPage(Gtk.Box):
         )
         self._read_button.set_sensitive(bool(usable))
         self._write_button.set_sensitive(bool(usable) and self._model.buffer is not None)
-        self._header.set_caption(f"Selected Chip: {details.name if details else 'None'}")
+        self._header.set_caption(_("Selected Chip: {0}").format(details.name) if details else _("Selected Chip: None"))
 
     # -- chip selection --------------------------------------------------
 
     def _on_chip_selected(self, device: Optional[str]) -> None:
+        # Una consulta anterior no debe cambiar el perfil de una lectura posterior.
+        request = self._device_request = object()
+
+        def apply(details):
+            if self._device_request is request:
+                self._model.device_details = details
+                self._details_panel.set_details(details)
+                self._sync_buttons()
+                self._model.emit("chip-changed")
+
+        apply(None)
         if device is None or self._model.programmer_info is None:
-            self._model.device_details = None
-            self._details_panel.set_details(None)
-            self._sync_buttons()
             return
 
         infoic = self._model.infoic_path()
-        if infoic is None:
-            return
-
-        def work():
-            return MiniproAPI.get_device_details(device, infoic)
-
-        def done(details):
-            self._model.device_details = details
-            self._details_panel.set_details(details)
-            self._sync_buttons()
-
-        def failed(_exc):
-            self._model.device_details = None
-            self._details_panel.set_details(None)
-            self._sync_buttons()
-
-        run_async(work, done, failed)
+        if infoic is not None:
+            run_async(lambda: MiniproAPI.get_device_details(device, infoic), apply)
 
     # -- file handling ---------------------------------------------------
 
     def _on_open_file(self, _button: Gtk.Button) -> None:
-        dialog = Gtk.FileDialog(title="Open binary file")
+        dialog = Gtk.FileDialog(title=_("Open binary file"))
 
         def on_open(source, result):
             try:
@@ -346,7 +338,7 @@ class ChipProgrammingPage(Gtk.Box):
             try:
                 data = path.read_bytes()
             except OSError as exc:
-                error_dialog(self._window, "Could not open file", str(exc))
+                error_dialog(self._window, _("Could not open file"), str(exc))
                 return
             self._model.set_buffer(data, source=path.name)
 
@@ -355,7 +347,7 @@ class ChipProgrammingPage(Gtk.Box):
     def _on_save_file(self, _button: Gtk.Button) -> None:
         if self._model.buffer is None:
             return
-        dialog = Gtk.FileDialog(title="Save buffer")
+        dialog = Gtk.FileDialog(title=_("Save buffer"))
         device = self._model.device_details
         dialog.set_initial_name(f"{device.name if device else 'dump'}.bin")
 
@@ -367,7 +359,7 @@ class ChipProgrammingPage(Gtk.Box):
             try:
                 Path(gfile.get_path()).write_bytes(self._model.buffer or b"")
             except OSError as exc:
-                error_dialog(self._window, "Could not save file", str(exc))
+                error_dialog(self._window, _("Could not save file"), str(exc))
 
         dialog.save(self._window, None, on_save)
 
@@ -380,17 +372,17 @@ class ChipProgrammingPage(Gtk.Box):
 
         options = self._model.read_options
         dialog = Adw.AlertDialog(
-            heading="Read Options",
-            body=f"Read the contents of {details.name} into the buffer.",
+            heading=_("Read Options"),
+            body=_("Read the contents of {0} into the buffer.").format(details.name),
         )
         group = Adw.PreferencesGroup()
         ignore_id_row = option_toggle_row(
-            "Ignore chip ID mismatch", options.ignore_chip_id_mismatch, True
+            _("Ignore chip ID mismatch"), options.ignore_chip_id_mismatch, True
         )
         group.add(ignore_id_row)
         dialog.set_extra_child(group)
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("read", "Read")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("read", _("Read"))
         dialog.set_response_appearance("read", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("read")
         dialog.set_close_response("cancel")
@@ -410,11 +402,11 @@ class ChipProgrammingPage(Gtk.Box):
         infoic = self._model.infoic_path()
         if infoic is None:
             error_dialog(
-                self._window, "Reading Chip Contents Failed", "infoic.xml could not be found."
+                self._window, _("Reading Chip Contents Failed"), _("infoic.xml could not be found.")
             )
             return
         algorithms = algorithm_xml_path_if_needed(self._model.programmer_info)
-        progress = ProgressDialog(self._window, "Reading Chip Contents…")
+        progress = ProgressDialog(self._window, _("Reading Chip Contents…"))
         progress.present()
 
         def on_progress(update: ProgressUpdate) -> None:
@@ -431,11 +423,11 @@ class ChipProgrammingPage(Gtk.Box):
 
         def done(data: bytes):
             progress.close()
-            self._model.set_buffer(data, source=f"read from {device}")
+            self._model.set_buffer(data, source=_("read from {0}").format(device))
 
         def failed(exc: Exception):
             progress.close()
-            error_dialog(self._window, "Reading Chip Contents Failed", str(exc))
+            error_dialog(self._window, _("Reading Chip Contents Failed"), str(exc))
 
         run_async(work, done, failed)
 
@@ -449,35 +441,34 @@ class ChipProgrammingPage(Gtk.Box):
 
         options = self._model.write_options
         dialog = Adw.AlertDialog(
-            heading="Write Options",
+            heading=_("Write Options"),
             body=(
-                f"Write {len(buffer):,} bytes to {details.name}. "
-                "This overwrites the chip contents."
-            ).replace(",", " "),
+                _("Write {0} bytes to {1}. This overwrites the chip contents.").format(f"{len(buffer):,}".replace(",", " "), details.name)
+            ),
         )
         group = Adw.PreferencesGroup()
         rows = {
             "ignore_file_size_mismatch": option_toggle_row(
-                "Ignore file size mismatch", options.ignore_file_size_mismatch, True
+                _("Ignore file size mismatch"), options.ignore_file_size_mismatch, True
             ),
             "ignore_chip_id_mismatch": option_toggle_row(
-                "Ignore chip ID mismatch", options.ignore_chip_id_mismatch, True
+                _("Ignore chip ID mismatch"), options.ignore_chip_id_mismatch, True
             ),
             "skip_verification": option_toggle_row(
-                "Skip verification after writing", options.skip_verification, True
+                _("Skip verification after writing"), options.skip_verification, True
             ),
             "unprotect_before_write": option_toggle_row(
-                "Unprotect chip before writing", options.unprotect_before_write, False
+                _("Unprotect chip before writing"), options.unprotect_before_write, False
             ),
             "protect_after_write": option_toggle_row(
-                "Protect chip after writing", options.protect_after_write, False
+                _("Protect chip after writing"), options.protect_after_write, False
             ),
         }
         for row in rows.values():
             group.add(row)
         dialog.set_extra_child(group)
-        dialog.add_response("cancel", "Cancel")
-        dialog.add_response("write", "Write")
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("write", _("Write"))
         dialog.set_response_appearance("write", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
         dialog.set_close_response("cancel")
@@ -496,17 +487,17 @@ class ChipProgrammingPage(Gtk.Box):
     def _start_write(self, device: str, buffer: bytes) -> None:
         infoic = self._model.infoic_path()
         if infoic is None:
-            error_dialog(self._window, "Write Failure", "infoic.xml could not be found.")
+            error_dialog(self._window, _("Write Failure"), _("infoic.xml could not be found."))
             return
         algorithms = algorithm_xml_path_if_needed(self._model.programmer_info)
-        progress = ProgressDialog(self._window, "Writing Chip Contents…")
+        progress = ProgressDialog(self._window, _("Writing Chip Contents…"))
         progress.present()
 
         def on_progress(update: ProgressUpdate) -> None:
             # minipro reads the chip back to verify, so a "Reading" phase here
             # means verification has started.
             if "Reading" in update.operation:
-                on_main_thread(progress.set_label, "Verifying Data…")
+                on_main_thread(progress.set_label, _("Verifying Data…"))
             on_main_thread(progress.set_progress, update.operation, update.percentage)
 
         def work():
@@ -521,12 +512,12 @@ class ChipProgrammingPage(Gtk.Box):
 
         def done(_result):
             progress.close()
-            toast = Adw.AlertDialog(heading="Write Complete", body=f"{device} written successfully.")
-            toast.add_response("ok", "OK")
+            toast = Adw.AlertDialog(heading=_("Write Complete"), body=_("{0} written successfully.").format(device))
+            toast.add_response("ok", _("OK"))
             toast.present(self._window)
 
         def failed(exc: Exception):
             progress.close()
-            error_dialog(self._window, "Write Failure", str(exc))
+            error_dialog(self._window, _("Write Failure"), str(exc))
 
         run_async(work, done, failed)

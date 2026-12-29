@@ -14,6 +14,8 @@ same bundle produce byte-identical output.
 
 from __future__ import annotations
 
+from ..i18n import _
+
 import base64
 import gzip
 import hashlib
@@ -50,29 +52,31 @@ class XgproFirmwareUtilsError(Exception):
 class FirmwareNotFound(XgproFirmwareUtilsError):
     def __str__(self) -> str:
         return (
-            "No firmware file found in the bundle "
-            f"(expected {T76_FILE_NAME} or {T56_FILE_NAME})."
+            _(
+                "No firmware file found in the bundle (expected {T76_FILE_NAME} or "
+                "{T56_FILE_NAME})."
+            ).format(T76_FILE_NAME=T76_FILE_NAME, T56_FILE_NAME=T56_FILE_NAME)
         )
 
 
 class AlgorithmsNotFound(XgproFirmwareUtilsError):
     def __str__(self) -> str:
-        return "No algorithm (.alg) files were found in the bundle."
+        return _("No algorithm (.alg) files were found in the bundle.")
 
 
 class FileTooSmall(XgproFirmwareUtilsError):
     def __str__(self) -> str:
-        return "A file in the bundle is smaller than expected and cannot be read."
+        return _("A file in the bundle is smaller than expected and cannot be read.")
 
 
 class ReadFailed(XgproFirmwareUtilsError):
     def __str__(self) -> str:
-        return "Failed to read a file from the bundle."
+        return _("Failed to read a file from the bundle.")
 
 
 class UnsupportedProgrammerType(XgproFirmwareUtilsError):
     def __str__(self) -> str:
-        return "This programmer does not use algorithm bundles."
+        return _("This programmer does not use algorithm bundles.")
 
 
 @dataclass(frozen=True)

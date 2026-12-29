@@ -11,6 +11,8 @@ programmer runs.
 
 from __future__ import annotations
 
+from ..i18n import _
+
 import shutil
 import tempfile
 import uuid
@@ -46,20 +48,20 @@ from .widgets import (
 
 _STATUS_TEXT = {
     SoftwareBundleVerificationStatus.CHECKSUM_MATCH: (
-        "Checksum verified.", "success", "emblem-ok-symbolic"
+        _("Checksum verified."), "success", "emblem-ok-symbolic"
     ),
     SoftwareBundleVerificationStatus.CHECKSUM_NOT_AVAILABLE: (
-        "Checksum verification was not possible for this bundle.", "warning",
+        _("Checksum verification was not possible for this bundle."), "warning",
         "dialog-warning-symbolic",
     ),
     SoftwareBundleVerificationStatus.CHECKSUM_MISMATCH: (
-        "Bundle checksum does not match expected value.", "error", "dialog-error-symbolic"
+        _("Bundle checksum does not match expected value."), "error", "dialog-error-symbolic"
     ),
     SoftwareBundleVerificationStatus.PROGRAMMER_MODEL_MISMATCH: (
-        "This bundle targets a different programmer model.", "error", "dialog-error-symbolic"
+        _("This bundle targets a different programmer model."), "error", "dialog-error-symbolic"
     ),
     SoftwareBundleVerificationStatus.VERIFICATION_FAILED: (
-        "Failed to verify bundle checksum.", "error", "dialog-error-symbolic"
+        _("Failed to verify bundle checksum."), "error", "dialog-error-symbolic"
     ),
 }
 
@@ -76,7 +78,7 @@ class ProgrammerInfoPage(Gtk.Box):
         self.set_margin_start(12)
         self.set_margin_end(12)
 
-        self._header = TabHeader("Programmer: Unknown", "computer-chip-symbolic")
+        self._header = TabHeader(_("Programmer: Unknown"), "computer-chip-symbolic")
         self.append(self._header)
 
         self._content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -97,26 +99,26 @@ class ProgrammerInfoPage(Gtk.Box):
 
         info = self._model.programmer_info
         if info is None:
-            self._header.set_caption("Programmer: Unknown")
+            self._header.set_caption(_("Programmer: Unknown"))
             self._header.set_secondary_caption(None)
             self._content.append(programmer_not_connected_banner())
             return
 
-        self._header.set_caption(f"Programmer: Minipro {info.model.value}")
+        self._header.set_caption(_("Programmer: Minipro {info_model}").format(info_model=info.model.value))
         self._header.set_secondary_caption(info.firmware_version)
 
         group = Adw.PreferencesGroup()
-        group.add(property_row("Model", info.model.value))
-        group.add(property_row("Firmware Version", info.firmware_version))
-        group.add(property_row("Device Code", info.device_code))
-        group.add(property_row("Serial Number", info.serial_number))
-        group.add(property_row("Manufactured Date", info.date_manufactured))
-        group.add(property_row("USB Speed", info.usb_speed))
-        group.add(property_row("Supply Voltage", info.supply_voltage))
+        group.add(property_row(_("Model"), info.model.value))
+        group.add(property_row(_("Firmware Version"), info.firmware_version))
+        group.add(property_row(_("Device Code"), info.device_code))
+        group.add(property_row(_("Serial Number"), info.serial_number))
+        group.add(property_row(_("Manufactured Date"), info.date_manufactured))
+        group.add(property_row(_("USB Speed"), info.usb_speed))
+        group.add(property_row(_("Supply Voltage"), info.supply_voltage))
         self._content.append(group)
 
         if info.warnings:
-            warnings_group = Adw.PreferencesGroup(title="Warnings")
+            warnings_group = Adw.PreferencesGroup(title=_("Warnings"))
             for warning in info.warnings:
                 row = Adw.ActionRow(title=warning)
                 row.set_title_lines(0)
@@ -134,20 +136,22 @@ class ProgrammerInfoPage(Gtk.Box):
 
     def _build_firmware_section(self) -> Gtk.Widget:
         group = Adw.PreferencesGroup(
-            title="Firmware Update",
-            description="Select the vendor firmware .dat file for this programmer.",
+            title=_("Firmware Update"),
+            description=_("Select the vendor firmware .dat file for this programmer."),
         )
-        group.add(self._build_file_row("Select Firmware…", ["dat"], "Firmware file"))
-        group.add(self._build_action_row("Update…"))
-        group.add(self._build_link_row("Learn more about downloading firmware", FIRMWARE_HELP_URL))
+        group.add(self._build_file_row(_("Select Firmware…"), ["dat"], _("Firmware file")))
+        group.add(self._build_action_row(_("Update…")))
+        group.add(self._build_link_row(_("Learn more about downloading firmware"), FIRMWARE_HELP_URL))
         return group
 
     def _build_software_section(self, info: ProgrammerInfo) -> Gtk.Widget:
         group = Adw.PreferencesGroup(
-            title="Software Bundle Installation",
+            title=_("Software Bundle Installation"),
             description=(
-                f"The {info.model.value} loads its programming algorithms from the Xgpro "
-                "software bundle. Select the vendor .rar archive."
+                _(
+                    "The {info_model} loads its programming algorithms from the Xgpro software "
+                    "bundle. Select the vendor .rar archive."
+                ).format(info_model=info.model.value)
             ),
         )
 
@@ -161,18 +165,22 @@ class ProgrammerInfoPage(Gtk.Box):
             latest = XgproFirmwareUtils.get_latest_software_name(info.model)
             if matching:
                 text = (
-                    f"Missing algorithms for installed firmware. Matching bundle: {matching}. "
-                    "Installing any other bundle may update the programmer firmware."
+                    _(
+                        "Missing algorithms for installed firmware. Matching bundle: {matching}. "
+                        "Installing any other bundle may update the programmer firmware."
+                    ).format(matching=matching)
                 )
             elif latest:
                 text = (
-                    "Missing algorithms for installed firmware. Install software matching your "
-                    f"firmware version, or the latest known version: {latest}."
+                    _(
+                        "Missing algorithms for installed firmware. Install software matching your "
+                        "firmware version, or the latest known version: {latest}."
+                    ).format(latest=latest)
                 )
             else:
                 text = (
-                    "Missing algorithms for installed firmware. Install software matching your "
-                    "firmware version."
+                    _("Missing algorithms for installed firmware. Install software matching your "
+                    "firmware version.")
                 )
             row = Adw.ActionRow(title=text)
             row.set_title_lines(0)
@@ -181,18 +189,18 @@ class ProgrammerInfoPage(Gtk.Box):
             row.add_prefix(icon)
             group.add(row)
 
-        group.add(self._build_file_row("Select Bundle…", ["rar"], "Software Bundle file"))
-        group.add(self._build_action_row("Install…"))
+        group.add(self._build_file_row(_("Select Bundle…"), ["rar"], _("Software Bundle file")))
+        group.add(self._build_action_row(_("Install…")))
         group.add(
             self._build_link_row(
-                "Learn more about Software Bundles for T56 and T76 programmers",
+                _("Learn more about Software Bundles for T56 and T76 programmers"),
                 SOFTWARE_BUNDLE_HELP_URL,
             )
         )
         return group
 
     def _build_file_row(self, button_label: str, extensions: list[str], title: str) -> Adw.ActionRow:
-        row = Adw.ActionRow(title=title, subtitle="N/A")
+        row = Adw.ActionRow(title=title, subtitle=_("N/A"))
         row.set_subtitle_lines(0)
         button = Gtk.Button(label=button_label, valign=Gtk.Align.CENTER)
         button.connect("clicked", lambda _b: self._choose_file(extensions, row))
@@ -204,7 +212,7 @@ class ProgrammerInfoPage(Gtk.Box):
         row = Adw.ActionRow(title="")
         self._status_label = Gtk.Label(xalign=0.0, label="")
         self._status_label.set_wrap(True)
-        row.set_title("Ready when a file is selected")
+        row.set_title(_("Ready when a file is selected"))
         row.set_title_lines(0)
         self._status_icon = Gtk.Image()
         self._status_icon.set_visible(False)
@@ -221,14 +229,14 @@ class ProgrammerInfoPage(Gtk.Box):
     def _build_link_row(self, label: str, url: str) -> Adw.ActionRow:
         row = Adw.ActionRow(title=label)
         row.set_title_lines(0)
-        button = Gtk.LinkButton(uri=url, label="Open", valign=Gtk.Align.CENTER)
+        button = Gtk.LinkButton(uri=url, label=_("Open"), valign=Gtk.Align.CENTER)
         row.add_suffix(button)
         return row
 
     # -- file selection --------------------------------------------------
 
     def _choose_file(self, extensions: list[str], row: Adw.ActionRow) -> None:
-        dialog = Gtk.FileDialog(title="Select file")
+        dialog = Gtk.FileDialog(title=_("Select file"))
         file_filter = Gtk.FileFilter()
         file_filter.set_name(" / ".join(f"*.{extension}" for extension in extensions))
         for extension in extensions:
@@ -253,7 +261,7 @@ class ProgrammerInfoPage(Gtk.Box):
         if path.suffix.lower() != ".rar":
             self._checksum_status = None
             self._status_icon.set_visible(False)
-            self._action_row.set_title("Ready to update firmware")
+            self._action_row.set_title(_("Ready to update firmware"))
             return
 
         info = self._model.programmer_info
@@ -278,30 +286,34 @@ class ProgrammerInfoPage(Gtk.Box):
 
         if path.suffix.lower() == ".rar":
             self._confirm_and_run(
-                heading="Install software bundle?",
+                heading=_("Install software bundle?"),
                 body=(
-                    f"{path.name} will be extracted and its programming algorithms installed.\n\n"
-                    "If the bundle firmware differs from the installed firmware, the programmer "
-                    "will also be reflashed. Do not unplug it during the process."
+                    _(
+                        "{name} will be extracted and its programming algorithms installed.\n\nIf "
+                        "the bundle firmware differs from the installed firmware, the programmer "
+                        "will also be reflashed. Do not unplug it during the process."
+                    ).format(name=path.name)
                 ),
-                confirm_label="Install",
+                confirm_label=_("Install"),
                 action=lambda: self._process_rar_firmware(path),
             )
         else:
             self._confirm_and_run(
-                heading="Flash programmer firmware?",
+                heading=_("Flash programmer firmware?"),
                 body=(
-                    f"{path.name} will be written to the programmer's firmware.\n\n"
-                    "Interrupting this or using the wrong file can leave the programmer "
-                    "unusable. Do not unplug it during the update."
+                    _(
+                        "{name} will be written to the programmer's firmware.\n\nInterrupting this "
+                        "or using the wrong file can leave the programmer unusable. Do not unplug "
+                        "it during the update."
+                    ).format(name=path.name)
                 ),
-                confirm_label="Flash Firmware",
+                confirm_label=_("Flash Firmware"),
                 action=lambda: self._update_firmware(path),
             )
 
     def _confirm_and_run(self, heading: str, body: str, confirm_label: str, action) -> None:
         dialog = Adw.AlertDialog(heading=heading, body=body)
-        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("go", confirm_label)
         dialog.set_response_appearance("go", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
@@ -322,7 +334,7 @@ class ProgrammerInfoPage(Gtk.Box):
     # -- plain firmware flash ---------------------------------------------
 
     def _update_firmware(self, path: Path) -> None:
-        progress = ProgressDialog(self._window, "Updating firmware…")
+        progress = ProgressDialog(self._window, _("Updating firmware…"))
         progress.present()
 
         def on_progress(update: ProgressUpdate) -> None:
@@ -338,7 +350,7 @@ class ProgrammerInfoPage(Gtk.Box):
 
         def failed(exc: Exception):
             progress.close()
-            error_dialog(self._window, "Firmware Update Failed", str(exc))
+            error_dialog(self._window, _("Firmware Update Failed"), str(exc))
             self._refresh_programmer_info()
 
         run_async(work, done, failed)
@@ -346,7 +358,7 @@ class ProgrammerInfoPage(Gtk.Box):
     # -- Xgpro bundle install ----------------------------------------------
 
     def _process_rar_firmware(self, path: Path) -> None:
-        progress = ProgressDialog(self._window, "Extracting firmware…")
+        progress = ProgressDialog(self._window, _("Extracting firmware…"))
         progress.present()
 
         def on_progress(update: ProgressUpdate) -> None:
@@ -356,7 +368,7 @@ class ProgrammerInfoPage(Gtk.Box):
             output_directory = Path(tempfile.gettempdir()) / f"xgpro-firmware-{uuid.uuid4()}"
             try:
                 XgproSoftwareExtractor.extract_rar(path, output_directory)
-                on_main_thread(progress.set_progress, "Extracting Files", 100)
+                on_main_thread(progress.set_progress, _("Extracting Files"), 100)
 
                 firmware_info = XgproFirmwareUtils.get_firmware_info(output_directory)
 
@@ -365,12 +377,16 @@ class ProgrammerInfoPage(Gtk.Box):
                     raise ProgrammerInfoUnavailable()
                 if firmware_info.programmer_model != programmer_info.model:
                     raise ValueError(
-                        "Selected software bundle does not match the connected programmer "
-                        f"({firmware_info.programmer_model.value} bundle, "
-                        f"{programmer_info.model.value} connected)."
+                        _(
+                            "Selected software bundle does not match the connected programmer "
+                            "({firmware_model} bundle, {programmer_model} connected)."
+                        ).format(
+                            firmware_model=firmware_info.programmer_model.value,
+                            programmer_model=programmer_info.model.value,
+                        )
                     )
 
-                on_main_thread(progress.set_label, "Preparing Algorithms…")
+                on_main_thread(progress.set_label, _("Preparing Algorithms…"))
                 algorithms_xml = XgproFirmwareUtils.create_algorithm_xml(
                     output_directory, firmware_info.programmer_model, on_progress
                 )
@@ -389,7 +405,7 @@ class ProgrammerInfoPage(Gtk.Box):
 
                 # Only reflash when the bundle carries a different firmware.
                 if installed_version != firmware_info.firmware_version:
-                    on_main_thread(progress.set_label, "Updating firmware…")
+                    on_main_thread(progress.set_label, _("Updating firmware…"))
                     firmware_file = output_directory / firmware_info.file_name
                     MiniproAPI.update_firmware(str(firmware_file), on_progress)
                 return algorithms_path
@@ -400,16 +416,16 @@ class ProgrammerInfoPage(Gtk.Box):
             progress.close()
             self._selected_file = None
             dialog = Adw.AlertDialog(
-                heading="Software Bundle Installed",
-                body=f"Programming algorithms were written to:\n{algorithms_path}",
+                heading=_("Software Bundle Installed"),
+                body=_("Programming algorithms were written to:\n{algorithms_path}").format(algorithms_path=algorithms_path),
             )
-            dialog.add_response("ok", "OK")
+            dialog.add_response("ok", _("OK"))
             dialog.present(self._window)
             self._refresh_programmer_info()
 
         def failed(exc: Exception):
             progress.close()
-            error_dialog(self._window, "Software Install Failed", str(exc))
+            error_dialog(self._window, _("Software Install Failed"), str(exc))
             self._refresh_programmer_info()
 
         run_async(work, done, failed)

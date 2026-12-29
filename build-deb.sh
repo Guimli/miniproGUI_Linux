@@ -7,7 +7,7 @@
 #
 # The package version is read from the application source so the two can never
 # drift. Override the Debian revision or maintainer with:
-#   DEB_REVISION=2 MAINTAINER="Jane <jane@example.org>" ./build-deb.sh
+#   DEB_REVISION=3 MAINTAINER="Jane <jane@example.org>" ./build-deb.sh
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,7 +15,9 @@ BUILD_DIR="$APP_DIR/build"
 DIST_DIR="$APP_DIR/dist"
 
 PACKAGE="visual-minipro"
-DEB_REVISION="${DEB_REVISION:-1}"
+DEB_REVISION="${DEB_REVISION:-3}"
+MINIPRO_SRC="${MINIPRO_SRC:-$APP_DIR/../minipro}"
+MINIPRO_COMMIT=3e2f4911fa86f72a57ae0ace777342e75da5e7cc
 MAINTAINER="${MAINTAINER:-$(id -un)@$(hostname --fqdn 2>/dev/null || hostname)}"
 case "$MAINTAINER" in
     *"<"*) ;;                                   # already "Name <email>"
@@ -39,6 +41,11 @@ fi
 
 command -v dpkg-deb >/dev/null 2>&1 || die "dpkg-deb not found (install dpkg-dev)"
 command -v fakeroot >/dev/null 2>&1 || die "fakeroot not found (sudo apt install fakeroot)"
+command -v msgfmt >/dev/null 2>&1 || die "msgfmt not found (install gettext)"
+
+ARCH="$(dpkg --print-architecture)"
+git -C "$MINIPRO_SRC" cat-file -e "$MINIPRO_COMMIT^{commit}" 2>/dev/null ||
+    die "Falta el código de minipro $MINIPRO_COMMIT. Consulte MINIPRO_SRC en README.md."
 
 # --------------------------------------------------------------- version
 
@@ -64,8 +71,30 @@ mkdir -p "$STAGE/DEBIAN" \
 info "Staging application files"
 # Ship the app only - no tests, no caches, no development helpers.
 cp -r "$APP_DIR/visualminipro" "$STAGE$INSTALL_PREFIX/"
+mkdir -p "$STAGE$INSTALL_PREFIX/visualminipro/locale/es/LC_MESSAGES"
+msgfmt --check --check-format "$APP_DIR/po/es.po" \
+    -o "$STAGE$INSTALL_PREFIX/visualminipro/locale/es/LC_MESSAGES/visual-minipro.mo"
 find "$STAGE$INSTALL_PREFIX" -name '__pycache__' -type d -prune -exec rm -rf {} +
 find "$STAGE$INSTALL_PREFIX" -name '*.py[co]' -delete
+
+# Compilar solo la revisión fijada, sin objetos ni cambios del árbol del usuario.
+info "Compilando MiniPro para $ARCH"
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+SOURCE="$STAGE/usr/share/doc/$PACKAGE/minipro-source.tar.xz"
+git -C "$MINIPRO_SRC" archive --prefix=minipro/ "$MINIPRO_COMMIT" | xz -T1 > "$SOURCE"
+tar -xJf "$SOURCE" -C "$WORK"
+ENGINE="$STAGE/usr/lib/$PACKAGE/bin/minipro"
+(
+    cd "$WORK/minipro"
+    make -j2 minipro SHARE_INSTDIR="$INSTALL_PREFIX/minipro" GIT_BRANCH=master \
+        CFLAGS="$(dpkg-buildflags --get CFLAGS)" LDFLAGS="$(dpkg-buildflags --get LDFLAGS)"
+    install -Ds -m755 minipro "$ENGINE"
+    install -Dm644 infoic.xml logicic.xml -t "$STAGE$INSTALL_PREFIX/minipro"
+    install -Dm644 udev/60-minipro.rules "$STAGE/usr/lib/udev/rules.d/60-visual-minipro.rules"
+)
+NATIVE_DEPS=$(cd "$WORK/minipro" && dpkg-shlibdeps -O "$ENGINE" | sed -n 's/^shlibs:Depends=//p')
+[ -n "$NATIVE_DEPS" ] || die "No se pudieron determinar las dependencias de MiniPro."
 
 # The bundled MAME ROM database, if present. It sits beside the Python package
 # so that the same relative lookup works in the source tree and once installed.
@@ -80,13 +109,16 @@ fi
 
 # ---------------------------------------------------------------- launcher
 
-# The in-tree bin/visual-minipro resolves its directory relative to itself,
-# which is wrong once installed to /usr/bin, so the packaged launcher points
-# straight at the install prefix.
-cat > "$STAGE/usr/bin/$PACKAGE" <<EOF
+# Launcher privado, sin reemplazar otras instalaciones de minipro.
+cat > "$STAGE/usr/bin/$PACKAGE" <<'EOF'
 #!/bin/sh
-# Visual Minipro (Linux port) - packaged launcher.
-exec python3 -c "import sys; sys.path.insert(0, '$INSTALL_PREFIX'); from visualminipro.ui.app import main; sys.exit(main(sys.argv))" "\$@"
+set -eu
+prefix=$(dirname "$(dirname "$(readlink -f "$0")")")
+app="$prefix/share/visual-minipro"
+export PATH="$prefix/lib/visual-minipro/bin:/usr/bin:/bin"
+export MINIPRO_HOME="$app/minipro"
+cd "$MINIPRO_HOME"
+exec /usr/bin/python3 -I -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from visualminipro.ui.app import main; sys.exit(main(sys.argv))' "$app" "$@"
 EOF
 chmod 755 "$STAGE/usr/bin/$PACKAGE"
 
@@ -135,11 +167,8 @@ and updates programmer firmware.
 After every chip read or file open the buffer is hashed with SHA1 and looked up
 in a MAME ROM database, when one is configured, to identify known arcade ROMs.
 .SH REQUIREMENTS
-The
-.BR minipro (1)
-tool must be installed separately; it is not packaged in Debian. See
-.I /usr/share/doc/$PACKAGE/README.md
-for build instructions.
+The package includes minipro, chip databases and USB access rules.
+For T56 and T76, import the matching Xgpro algorithms from Programmer Info.
 .SH FILES
 .TP
 .I ~/.config/$PACKAGE/settings.json
@@ -155,6 +184,9 @@ gzip -9n "$STAGE/usr/share/man/man1/$PACKAGE.1"
 # ------------------------------------------------------------ doc/copyright
 
 cp "$APP_DIR/README.md" "$STAGE/usr/share/doc/$PACKAGE/"
+install -Dm644 "$APP_DIR/data/README.md" "$STAGE/usr/share/doc/$PACKAGE/data/README.md"
+install -Dm644 "$APP_DIR/docs/03-Technical/"{Firmware-Comparator,i18n}.md \
+    -t "$STAGE/usr/share/doc/$PACKAGE/docs/03-Technical/"
 
 cat > "$STAGE/usr/share/doc/$PACKAGE/copyright" <<'EOF'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
@@ -185,14 +217,35 @@ License: GPL-3
  .
  On Debian systems, the complete text of the GNU General Public License
  version 3 can be found in /usr/share/common-licenses/GPL-3.
+
+Files: usr/lib/visual-minipro/bin/minipro usr/share/visual-minipro/minipro/*
+ usr/lib/udev/rules.d/60-visual-minipro.rules usr/share/doc/visual-minipro/minipro-source.tar.xz
+Copyright: David Griffith and minipro contributors
+License: GPL-3+
+ See /usr/share/common-licenses/GPL-3 and the bundled source archive.
+Comment: https://gitlab.com/DavidGriffith/minipro
+ See the included upstream README for credits for the MIT-licensed logic tests.
 EOF
+
+if [ -f "$STAGE$INSTALL_PREFIX/data/mame_roms.db" ]; then
+    cat >> "$STAGE/usr/share/doc/$PACKAGE/copyright" <<'EOF'
+
+Files: usr/share/visual-minipro/data/mame_roms.db
+Copyright: MAME contributors and Guimli
+License: GPL-2
+ See /usr/share/common-licenses/GPL-2.
+Comment: https://github.com/Guimli/MAME-Embedded-Database
+EOF
+fi
 
 cat > "$BUILD_DIR/changelog" <<EOF
 $PACKAGE ($FULL_VERSION) unstable; urgency=medium
 
+  * Bundle minipro, chip databases and desktop USB access rules.
   * GTK4/libadwaita port of Visual Minipro $VERSION for Linux.
   * Supports TL866A/CS, TL866II+, T48, T56 and T76 programmers.
-  * SHA1 and MAME ROM identification after each read or file open.
+  * Spanish interface and read-only firmware comparison with SHA-256 and JSON reports.
+  * Optional SHA1 and MAME ROM identification in Chip Programming.
 
  -- $MAINTAINER  $(date -R)
 EOF
@@ -207,31 +260,31 @@ Package: $PACKAGE
 Version: $FULL_VERSION
 Section: electronics
 Priority: optional
-Architecture: all
-Depends: python3 (>= 3.9),
+Architecture: $ARCH
+Depends: $NATIVE_DEPS,
+         udev,
+         python3 (>= 3.9),
          python3-gi (>= 3.42),
+         python3-gi-cairo,
          gir1.2-gtk-4.0 (>= 4.10),
          gir1.2-adw-1 (>= 1.5),
          libarchive-tools
 Suggests: sqlite3
 Maintainer: $MAINTAINER
 Installed-Size: $INSTALLED_SIZE
-Homepage: https://github.com/moozzyk/MiniproUI
+Homepage: https://github.com/PunkDevloPer/miniproGUI_Linux_Spanish
 Description: graphical front-end for XGecu chip programmers
  Visual Minipro is a GTK4/libadwaita application for XGecu programmers
  (TL866A/CS, TL866II+, T48, T56 and T76). It reads and writes EEPROM and flash
  devices, tests 74xx/40xx logic ICs, installs the Xgpro algorithm bundles the
  T56 and T76 require, and updates programmer firmware.
  .
- After every chip read or file open the buffer is hashed with SHA1 and looked
- up in the bundled MAME ROM database to identify known arcade ROMs. The
- database covers roughly 165000 ROMs across 50000 machines and is used
- automatically; a different one can be selected in the settings.
+ The interface supports English and Spanish. The firmware comparator checks
+ local BIN files or repeated chip readings and exports JSON reports. ROM
+ identification uses an optional local MAME database.
  .
- This is a Linux port of the macOS Visual Minipro application. It drives the
- minipro command-line tool, which is NOT packaged in Debian and must be built
- from https://gitlab.com/DavidGriffith/minipro separately. Without it the
- application starts but cannot talk to a programmer.
+ Includes a private minipro executable, InfoIC and LogicIC databases and
+ USB rules. T56 and T76 require a separate import of vendor algorithms.
 EOF
 
 # --------------------------------------------------------------- maintainer
@@ -251,32 +304,8 @@ if [ "\$1" = "configure" ]; then
         gtk-update-icon-cache -qtf /usr/share/icons/hicolor || true
     fi
 
-    # minipro is not in Debian, so this cannot be expressed as a dependency.
-    # Maintainer scripts run with a restricted PATH that excludes
-    # /usr/local/bin, which is exactly where minipro's "make install" puts it,
-    # so look there explicitly rather than trusting command -v alone.
-    minipro_found=""
-    for candidate in /usr/local/bin/minipro /usr/bin/minipro; do
-        if [ -x "\$candidate" ]; then
-            minipro_found="\$candidate"
-            break
-        fi
-    done
-    if [ -z "\$minipro_found" ] && command -v minipro >/dev/null 2>&1; then
-        minipro_found="\$(command -v minipro)"
-    fi
-
-    if [ -z "\$minipro_found" ]; then
-        echo ""
-        echo "NOTE: the 'minipro' command-line tool was not found."
-        echo "Visual Minipro is a front-end for it and needs it to reach a programmer."
-        echo ""
-        echo "  sudo apt install build-essential pkg-config libusb-1.0-0-dev zlib1g-dev"
-        echo "  git clone https://gitlab.com/DavidGriffith/minipro.git"
-        echo "  cd minipro && make && sudo make install"
-        echo "  sudo cp udev/*.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules"
-        echo "  sudo usermod -aG plugdev <user>   # then log out and back in"
-        echo ""
+    if command -v udevadm >/dev/null 2>&1; then
+        udevadm control --reload-rules || true
     fi
 fi
 
@@ -306,6 +335,9 @@ if [ "\$1" = "remove" ] || [ "\$1" = "purge" ]; then
     if command -v gtk-update-icon-cache >/dev/null 2>&1; then
         gtk-update-icon-cache -qtf /usr/share/icons/hicolor || true
     fi
+    if command -v udevadm >/dev/null 2>&1; then
+        udevadm control --reload-rules || true
+    fi
     rmdir $INSTALL_PREFIX 2>/dev/null || true
 fi
 
@@ -327,7 +359,7 @@ chmod 755 "$STAGE/usr/bin/$PACKAGE" \
 # ----------------------------------------------------------------- build
 
 mkdir -p "$DIST_DIR"
-DEB_FILE="$DIST_DIR/${PACKAGE}_${FULL_VERSION}_all.deb"
+DEB_FILE="$DIST_DIR/${PACKAGE}_${FULL_VERSION}_${ARCH}.deb"
 
 info "Building $DEB_FILE"
 fakeroot dpkg-deb --build --root-owner-group "$STAGE" "$DEB_FILE" >/dev/null

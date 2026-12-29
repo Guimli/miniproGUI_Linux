@@ -12,6 +12,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
+from ..i18n import LANGUAGES, _
 from ..minipro import find_minipro, incompatible_candidates, reset_minipro_cache
 from ..utils import (
     database_summary,
@@ -35,37 +36,51 @@ class SettingsPage(Gtk.Box):
         self.set_margin_start(12)
         self.set_margin_end(12)
 
-        self.append(TabHeader("Settings", "preferences-system-symbolic"))
+        self.append(TabHeader(_("Settings"), "preferences-system-symbolic"))
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         scroller = Gtk.ScrolledWindow(child=content, vexpand=True)
         self.append(scroller)
 
+        language_group = Adw.PreferencesGroup()
+        selector = Adw.ComboRow(
+            title=_("Language"),
+            subtitle=_("Changes take effect when you restart the application."),
+            model=Gtk.StringList.new([_("System default"), "English", "Español"]),
+            selected=LANGUAGES.index(settings.language),
+        )
+        selector.connect("notify::selected", self._on_language_changed)
+        language_group.add(selector)
+        content.append(language_group)
         content.append(self._build_favorites_group())
         content.append(self._build_minipro_group())
         content.append(self._build_mame_group())
         content.append(self._build_compatibility_group())
         content.append(self._build_diagnostics_group())
-        content.append(self._build_locations_group())
+        self._locations_group = self._build_locations_group()
+        content.append(self._locations_group)
+
+    def _on_language_changed(self, row: Adw.ComboRow, _param) -> None:
+        settings.language = LANGUAGES[row.get_selected()]
 
     def _build_minipro_group(self) -> Gtk.Widget:
         group = Adw.PreferencesGroup(
-            title="minipro binary",
+            title=_("minipro binary"),
             description=(
-                "The command-line tool this application drives. Leave unset to use the "
-                "first compatible 'minipro' on PATH."
+                _("The command-line tool this application drives. Leave unset to use the "
+                "first compatible 'minipro' on PATH.")
             ),
         )
 
-        self._minipro_row = Adw.ActionRow(title="Resolved binary")
+        self._minipro_row = Adw.ActionRow(title=_("Resolved binary"))
         self._minipro_row.set_subtitle_lines(0)
 
-        choose_button = Gtk.Button(label="Select…", valign=Gtk.Align.CENTER)
+        choose_button = Gtk.Button(label=_("Select…"), valign=Gtk.Align.CENTER)
         choose_button.connect("clicked", self._on_choose_minipro)
         self._minipro_row.add_suffix(choose_button)
 
         reset_button = Gtk.Button(icon_name="edit-clear-symbolic", valign=Gtk.Align.CENTER)
-        reset_button.set_tooltip_text("Clear the configured path and search PATH again")
+        reset_button.set_tooltip_text(_("Clear the configured path and search PATH again"))
         reset_button.add_css_class("flat")
         reset_button.connect("clicked", self._on_reset_minipro)
         self._minipro_row.add_suffix(reset_button)
@@ -87,24 +102,24 @@ class SettingsPage(Gtk.Box):
         override = settings.minipro_path
         if resolved is None:
             self._minipro_row.set_subtitle(
-                f"Not usable: {override}" if override
-                else "No compatible minipro found on PATH"
+                _("Not usable: {path}").format(path=override) if override
+                else _("No compatible minipro found on PATH")
             )
         else:
-            suffix = " (set explicitly)" if override else " (found on PATH)"
+            suffix = _(" (set explicitly)") if override else _(" (found on PATH)")
             self._minipro_row.set_subtitle(f"{resolved}{suffix}")
 
         rejected = incompatible_candidates()
         if rejected:
             self._minipro_warning_row.set_title(
-                "Ignored, incompatible command-line dialect: " + ", ".join(rejected)
+                _("Ignored, incompatible command-line dialect: ") + ", ".join(rejected)
             )
             self._minipro_warning_row.set_visible(True)
         else:
             self._minipro_warning_row.set_visible(False)
 
     def _on_choose_minipro(self, _button: Gtk.Button) -> None:
-        dialog = Gtk.FileDialog(title="Select the minipro executable")
+        dialog = Gtk.FileDialog(title=_("Select the minipro executable"))
 
         def on_open(source, result):
             try:
@@ -138,25 +153,25 @@ class SettingsPage(Gtk.Box):
 
     def _build_mame_group(self) -> Gtk.Widget:
         group = Adw.PreferencesGroup(
-            title="MAME ROM Database",
+            title=_("MAME ROM Database"),
             description=(
-                "After every chip read or file open, the buffer's SHA1 is looked up in "
+                _("After every chip read or file open, the buffer's SHA1 is looked up in "
                 "this database to identify known arcade ROMs. It comes from the "
-                "MAME-Embedded-Database project."
+                "MAME-Embedded-Database project.")
             ),
         )
 
         detected = find_database(settings.mame_database_path)
-        self._mame_row = Adw.ActionRow(title="Database file")
+        self._mame_row = Adw.ActionRow(title=_("Database file"))
         self._mame_row.set_subtitle_lines(0)
         self._update_mame_row(detected)
 
-        choose_button = Gtk.Button(label="Select…", valign=Gtk.Align.CENTER)
+        choose_button = Gtk.Button(label=_("Select…"), valign=Gtk.Align.CENTER)
         choose_button.connect("clicked", self._on_choose_mame_database)
         self._mame_row.add_suffix(choose_button)
 
         reset_button = Gtk.Button(icon_name="edit-clear-symbolic", valign=Gtk.Align.CENTER)
-        reset_button.set_tooltip_text("Clear the configured path and auto-detect again")
+        reset_button.set_tooltip_text(_("Clear the configured path and auto-detect again"))
         reset_button.add_css_class("flat")
         reset_button.connect("clicked", self._on_reset_mame_database)
         self._mame_row.add_suffix(reset_button)
@@ -168,9 +183,9 @@ class SettingsPage(Gtk.Box):
         if database_path is None:
             configured = settings.mame_database_path
             self._mame_row.set_subtitle(
-                f"Not found at {configured}" if configured
-                else "Not found — searched data/, ~/MAME-Embedded-Database/ and "
-                     "minipro's share directory"
+                _("Not found at {path}").format(path=configured) if configured
+                else _("Not found — searched data/, ~/MAME-Embedded-Database/ and "
+                     "minipro's share directory")
             )
             return
         try:
@@ -180,9 +195,9 @@ class SettingsPage(Gtk.Box):
             self._mame_row.set_subtitle(str(database_path))
 
     def _on_choose_mame_database(self, _button: Gtk.Button) -> None:
-        dialog = Gtk.FileDialog(title="Select the MAME ROM database")
+        dialog = Gtk.FileDialog(title=_("Select the MAME ROM database"))
         file_filter = Gtk.FileFilter()
-        file_filter.set_name("SQLite database (*.db)")
+        file_filter.set_name(_("SQLite database (*.db)"))
         file_filter.add_pattern("*.db")
         dialog.set_default_filter(file_filter)
 
@@ -202,18 +217,18 @@ class SettingsPage(Gtk.Box):
 
     def _build_favorites_group(self) -> Gtk.Widget:
         group = Adw.PreferencesGroup(
-            title="Favorite Chips",
+            title=_("Favorite Chips"),
             description=(
-                "Substrings matched against chip names. When the Chip Programming list has "
+                _("Substrings matched against chip names. When the Chip Programming list has "
                 "'Favorites only' enabled, it shows just these — unless nothing matches, in "
-                "which case the full list is shown."
+                "which case the full list is shown.")
             ),
         )
 
         self._favorites_rows_container = Adw.PreferencesGroup()
 
-        entry_row = Adw.EntryRow(title="Add a chip name or substring")
-        add_button = Gtk.Button(label="Add", valign=Gtk.Align.CENTER)
+        entry_row = Adw.EntryRow(title=_("Add a chip name or substring"))
+        add_button = Gtk.Button(label=_("Add"), valign=Gtk.Align.CENTER)
         add_button.add_css_class("suggested-action")
         entry_row.add_suffix(add_button)
 
@@ -251,7 +266,7 @@ class SettingsPage(Gtk.Box):
                 icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER
             )
             remove_button.add_css_class("flat")
-            remove_button.set_tooltip_text("Remove")
+            remove_button.set_tooltip_text(_("Remove"))
 
             def remove(_button, value=chip):
                 settings.favorite_chips = [c for c in settings.favorite_chips if c != value]
@@ -263,23 +278,23 @@ class SettingsPage(Gtk.Box):
             self._favorite_rows.append(row)
 
         if not settings.favorite_chips:
-            row = Adw.ActionRow(title="No favorites yet")
+            row = Adw.ActionRow(title=_("No favorites yet"))
             row.set_sensitive(False)
             container.add(row)
             self._favorite_rows.append(row)
 
     def _build_compatibility_group(self) -> Gtk.Widget:
-        group = Adw.PreferencesGroup(title="Compatibility")
+        group = Adw.PreferencesGroup(title=_("Compatibility"))
         row = Adw.SwitchRow(
-            title="Use legacy InfoIC database",
-            subtitle="The T76 always uses the current database.",
+            title=_("Use legacy InfoIC database"),
+            subtitle=_("The T76 always uses the current database."),
             active=settings.use_legacy_infoic,
         )
         if not legacy_infoic_available():
             row.set_sensitive(False)
             row.set_subtitle(
-                "No infoic_0.7.4.xml found in minipro's share directory, so the current "
-                "database is always used."
+                _("No infoic_0.7.4.xml found in minipro's share directory, so the current "
+                "database is always used.")
             )
 
         def toggled(switch_row, _param):
@@ -290,10 +305,10 @@ class SettingsPage(Gtk.Box):
         return group
 
     def _build_diagnostics_group(self) -> Gtk.Widget:
-        group = Adw.PreferencesGroup(title="Diagnostics")
+        group = Adw.PreferencesGroup(title=_("Diagnostics"))
         row = Adw.SwitchRow(
-            title="Enable libusb debug logging",
-            subtitle="Sets LIBUSB_DEBUG=4 for minipro; output goes to the application log.",
+            title=_("Enable libusb debug logging"),
+            subtitle=_("Sets LIBUSB_DEBUG=4 for minipro; output goes to the application log."),
             active=settings.libusb_debug_logging,
         )
 
@@ -306,18 +321,17 @@ class SettingsPage(Gtk.Box):
 
     def _build_locations_group(self) -> Gtk.Widget:
         group = Adw.PreferencesGroup(
-            title="Locations",
-            description="Where this build looks for its tools and data on Debian.",
+            title=_("Locations"),
+            description=_("Where this build looks for its tools and data on Debian."),
         )
-        group.add(property_row("minipro binary", find_minipro() or "not found"))
-        self._locations_group = group
-        group.add(property_row("InfoIC database", str(self._model.infoic_path() or "not found")))
-        group.add(property_row("Logic IC database", str(logicic_path() or "not found")))
-        group.add(property_row("Algorithms", str(data_dir())))
-        group.add(property_row("Settings file", str(config_dir() / "settings.json")))
+        group.add(property_row(_("minipro binary"), find_minipro() or _("not found")))
+        group.add(property_row(_("InfoIC database"), str(self._model.infoic_path() or _("not found"))))
+        group.add(property_row(_("Logic IC database"), str(logicic_path() or _("not found"))))
+        group.add(property_row(_("Algorithms"), str(data_dir())))
+        group.add(property_row(_("Settings file"), str(config_dir() / "settings.json")))
         group.add(
             property_row(
-                "MAME database", str(find_database(settings.mame_database_path) or "not found")
+                _("MAME database"), str(find_database(settings.mame_database_path) or _("not found"))
             )
         )
         return group
